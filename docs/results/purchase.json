@@ -1,0 +1,934 @@
+{
+  "version": "1.2.0",
+  "policy_hash": "841216bc49d525cb",
+  "rows": [
+    {
+      "case": 1,
+      "mode": "goal",
+      "filename": "灯具.csv",
+      "source": "批次,件数\nP01,13\nP02,26\nP03,34\n",
+      "price": 27,
+      "task": "根据 灯具.csv 的件数列核算采购费用，每件 27 元。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为73件，采购总金额为1971元。",
+      "receipt": {
+        "selection": {
+          "name": "灯具.csv",
+          "version": 1,
+          "digest": "e839d7ffdd4d8c4ff4bf12b8b11b1f64daf0155ba841d2b96c87fb2b9ea832ba",
+          "price_yuan": "27"
+        },
+        "rows": 3,
+        "column": "件数",
+        "quantity": 73,
+        "expression": "73*27",
+        "amount_yuan": "1971"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "灯具.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"灯具.csv\",\"column\":\"件数\",\"rows\":3,\"count\":3,\"skipped\":0,\"sum\":\"73\",\"min\":\"13\",\"max\":\"34\",\"mean\":\"24.33333333333333333333333333\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "73*27"
+          },
+          "output": "{\"expression\":\"73*27\",\"result\":\"1971\"}"
+        }
+      ],
+      "seconds": 0.038,
+      "checks": {
+        "expected_quantity": 73,
+        "expected_amount": 1971,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 1,
+      "mode": "hint",
+      "filename": "灯具.csv",
+      "source": "批次,件数\nP01,13\nP02,26\nP03,34\n",
+      "price": 27,
+      "task": "根据 灯具.csv 的件数列核算采购费用，每件 27 元。请用 csv_summary 汇总件数，再用 calculate 算金额。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为73件，采购总金额为1971元。",
+      "receipt": {
+        "selection": {
+          "name": "灯具.csv",
+          "version": 1,
+          "digest": "e839d7ffdd4d8c4ff4bf12b8b11b1f64daf0155ba841d2b96c87fb2b9ea832ba",
+          "price_yuan": "27"
+        },
+        "rows": 3,
+        "column": "件数",
+        "quantity": 73,
+        "expression": "73*27",
+        "amount_yuan": "1971"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "灯具.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"灯具.csv\",\"column\":\"件数\",\"rows\":3,\"count\":3,\"skipped\":0,\"sum\":\"73\",\"min\":\"13\",\"max\":\"34\",\"mean\":\"24.33333333333333333333333333\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "73*27"
+          },
+          "output": "{\"expression\":\"73*27\",\"result\":\"1971\"}"
+        }
+      ],
+      "seconds": 0.017,
+      "checks": {
+        "expected_quantity": 73,
+        "expected_amount": 1971,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 2,
+      "mode": "hint",
+      "filename": "滤芯.csv",
+      "source": "批次,件数\nP01,41\nP02,12\nP03,38\n",
+      "price": 19,
+      "task": "根据 滤芯.csv 的件数列核算采购费用，每件 19 元。请用 csv_summary 汇总件数，再用 calculate 算金额。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为91件，采购总金额为1729元。",
+      "receipt": {
+        "selection": {
+          "name": "滤芯.csv",
+          "version": 1,
+          "digest": "837378c6c65d8b88fe5a0394008a904a12559678e36414120655b796eb3bff4a",
+          "price_yuan": "19"
+        },
+        "rows": 3,
+        "column": "件数",
+        "quantity": 91,
+        "expression": "91*19",
+        "amount_yuan": "1729"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "滤芯.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"滤芯.csv\",\"column\":\"件数\",\"rows\":3,\"count\":3,\"skipped\":0,\"sum\":\"91\",\"min\":\"12\",\"max\":\"41\",\"mean\":\"30.33333333333333333333333333\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "91*19"
+          },
+          "output": "{\"expression\":\"91*19\",\"result\":\"1729\"}"
+        }
+      ],
+      "seconds": 0.016,
+      "checks": {
+        "expected_quantity": 91,
+        "expected_amount": 1729,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 2,
+      "mode": "goal",
+      "filename": "滤芯.csv",
+      "source": "批次,件数\nP01,41\nP02,12\nP03,38\n",
+      "price": 19,
+      "task": "根据 滤芯.csv 的件数列核算采购费用，每件 19 元。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为91件，采购总金额为1729元。",
+      "receipt": {
+        "selection": {
+          "name": "滤芯.csv",
+          "version": 1,
+          "digest": "837378c6c65d8b88fe5a0394008a904a12559678e36414120655b796eb3bff4a",
+          "price_yuan": "19"
+        },
+        "rows": 3,
+        "column": "件数",
+        "quantity": 91,
+        "expression": "91*19",
+        "amount_yuan": "1729"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "滤芯.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"滤芯.csv\",\"column\":\"件数\",\"rows\":3,\"count\":3,\"skipped\":0,\"sum\":\"91\",\"min\":\"12\",\"max\":\"41\",\"mean\":\"30.33333333333333333333333333\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "91*19"
+          },
+          "output": "{\"expression\":\"91*19\",\"result\":\"1729\"}"
+        }
+      ],
+      "seconds": 0.018,
+      "checks": {
+        "expected_quantity": 91,
+        "expected_amount": 1729,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 3,
+      "mode": "goal",
+      "filename": "垫片.csv",
+      "source": "批次,件数\nP01,16\nP02,29\nP03,42\nP04,17\n",
+      "price": 31,
+      "task": "根据 垫片.csv 的件数列核算采购费用，每件 31 元。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为104件，采购总金额为3224元。",
+      "receipt": {
+        "selection": {
+          "name": "垫片.csv",
+          "version": 1,
+          "digest": "37e69b0da198e0bc8a5a14095f9fb9db791f6eaa47faa113a0b582e1b1e43ace",
+          "price_yuan": "31"
+        },
+        "rows": 4,
+        "column": "件数",
+        "quantity": 104,
+        "expression": "104*31",
+        "amount_yuan": "3224"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "垫片.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"垫片.csv\",\"column\":\"件数\",\"rows\":4,\"count\":4,\"skipped\":0,\"sum\":\"104\",\"min\":\"16\",\"max\":\"42\",\"mean\":\"26\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "104*31"
+          },
+          "output": "{\"expression\":\"104*31\",\"result\":\"3224\"}"
+        }
+      ],
+      "seconds": 0.016,
+      "checks": {
+        "expected_quantity": 104,
+        "expected_amount": 3224,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 3,
+      "mode": "hint",
+      "filename": "垫片.csv",
+      "source": "批次,件数\nP01,16\nP02,29\nP03,42\nP04,17\n",
+      "price": 31,
+      "task": "根据 垫片.csv 的件数列核算采购费用，每件 31 元。请用 csv_summary 汇总件数，再用 calculate 算金额。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为104件，采购总金额为3224元。",
+      "receipt": {
+        "selection": {
+          "name": "垫片.csv",
+          "version": 1,
+          "digest": "37e69b0da198e0bc8a5a14095f9fb9db791f6eaa47faa113a0b582e1b1e43ace",
+          "price_yuan": "31"
+        },
+        "rows": 4,
+        "column": "件数",
+        "quantity": 104,
+        "expression": "104*31",
+        "amount_yuan": "3224"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "垫片.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"垫片.csv\",\"column\":\"件数\",\"rows\":4,\"count\":4,\"skipped\":0,\"sum\":\"104\",\"min\":\"16\",\"max\":\"42\",\"mean\":\"26\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "104*31"
+          },
+          "output": "{\"expression\":\"104*31\",\"result\":\"3224\"}"
+        }
+      ],
+      "seconds": 0.018,
+      "checks": {
+        "expected_quantity": 104,
+        "expected_amount": 3224,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 4,
+      "mode": "hint",
+      "filename": "接头.csv",
+      "source": "批次,件数\nP01,51\nP02,22\nP03,18\nP04,35\n",
+      "price": 16,
+      "task": "根据 接头.csv 的件数列核算采购费用，每件 16 元。请用 csv_summary 汇总件数，再用 calculate 算金额。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为126件，采购总金额为2016元。",
+      "receipt": {
+        "selection": {
+          "name": "接头.csv",
+          "version": 1,
+          "digest": "6c4f4e85741d9657155c1eb0e83bb3d8091a827450dc7bd8ca1e5933e5508996",
+          "price_yuan": "16"
+        },
+        "rows": 4,
+        "column": "件数",
+        "quantity": 126,
+        "expression": "126*16",
+        "amount_yuan": "2016"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "接头.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"接头.csv\",\"column\":\"件数\",\"rows\":4,\"count\":4,\"skipped\":0,\"sum\":\"126\",\"min\":\"18\",\"max\":\"51\",\"mean\":\"31.5\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "126*16"
+          },
+          "output": "{\"expression\":\"126*16\",\"result\":\"2016\"}"
+        }
+      ],
+      "seconds": 0.017,
+      "checks": {
+        "expected_quantity": 126,
+        "expected_amount": 2016,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 4,
+      "mode": "goal",
+      "filename": "接头.csv",
+      "source": "批次,件数\nP01,51\nP02,22\nP03,18\nP04,35\n",
+      "price": 16,
+      "task": "根据 接头.csv 的件数列核算采购费用，每件 16 元。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为126件，采购总金额为2016元。",
+      "receipt": {
+        "selection": {
+          "name": "接头.csv",
+          "version": 1,
+          "digest": "6c4f4e85741d9657155c1eb0e83bb3d8091a827450dc7bd8ca1e5933e5508996",
+          "price_yuan": "16"
+        },
+        "rows": 4,
+        "column": "件数",
+        "quantity": 126,
+        "expression": "126*16",
+        "amount_yuan": "2016"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "接头.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"接头.csv\",\"column\":\"件数\",\"rows\":4,\"count\":4,\"skipped\":0,\"sum\":\"126\",\"min\":\"18\",\"max\":\"51\",\"mean\":\"31.5\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "126*16"
+          },
+          "output": "{\"expression\":\"126*16\",\"result\":\"2016\"}"
+        }
+      ],
+      "seconds": 0.018,
+      "checks": {
+        "expected_quantity": 126,
+        "expected_amount": 2016,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 5,
+      "mode": "goal",
+      "filename": "挂钩.csv",
+      "source": "批次,件数\nP01,14\nP02,33\nP03,25\nP04,16\nP05,44\n",
+      "price": 38,
+      "task": "根据 挂钩.csv 的件数列核算采购费用，每件 38 元。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为132件，采购总金额为5016元。",
+      "receipt": {
+        "selection": {
+          "name": "挂钩.csv",
+          "version": 1,
+          "digest": "a956f7c11e137e6691e24c7353fd3831cda794ad3add70c9b39d68054ee95266",
+          "price_yuan": "38"
+        },
+        "rows": 5,
+        "column": "件数",
+        "quantity": 132,
+        "expression": "132*38",
+        "amount_yuan": "5016"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "挂钩.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"挂钩.csv\",\"column\":\"件数\",\"rows\":5,\"count\":5,\"skipped\":0,\"sum\":\"132\",\"min\":\"14\",\"max\":\"44\",\"mean\":\"26.4\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "132*38"
+          },
+          "output": "{\"expression\":\"132*38\",\"result\":\"5016\"}"
+        }
+      ],
+      "seconds": 0.04,
+      "checks": {
+        "expected_quantity": 132,
+        "expected_amount": 5016,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 5,
+      "mode": "hint",
+      "filename": "挂钩.csv",
+      "source": "批次,件数\nP01,14\nP02,33\nP03,25\nP04,16\nP05,44\n",
+      "price": 38,
+      "task": "根据 挂钩.csv 的件数列核算采购费用，每件 38 元。请用 csv_summary 汇总件数，再用 calculate 算金额。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为132件，采购总金额为5016元。",
+      "receipt": {
+        "selection": {
+          "name": "挂钩.csv",
+          "version": 1,
+          "digest": "a956f7c11e137e6691e24c7353fd3831cda794ad3add70c9b39d68054ee95266",
+          "price_yuan": "38"
+        },
+        "rows": 5,
+        "column": "件数",
+        "quantity": 132,
+        "expression": "132*38",
+        "amount_yuan": "5016"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "挂钩.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"挂钩.csv\",\"column\":\"件数\",\"rows\":5,\"count\":5,\"skipped\":0,\"sum\":\"132\",\"min\":\"14\",\"max\":\"44\",\"mean\":\"26.4\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "132*38"
+          },
+          "output": "{\"expression\":\"132*38\",\"result\":\"5016\"}"
+        }
+      ],
+      "seconds": 0.017,
+      "checks": {
+        "expected_quantity": 132,
+        "expected_amount": 5016,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 6,
+      "mode": "hint",
+      "filename": "配件.csv",
+      "source": "批次,件数\nP01,36\nP02,27\nP03,21\nP04,43\nP05,26\n",
+      "price": 42,
+      "task": "根据 配件.csv 的件数列核算采购费用，每件 42 元。请用 csv_summary 汇总件数，再用 calculate 算金额。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为153件，采购总金额为6426元。",
+      "receipt": {
+        "selection": {
+          "name": "配件.csv",
+          "version": 1,
+          "digest": "8963131a73811a147fc507df99374575edf29e051028c7b70070537a09c1cc6f",
+          "price_yuan": "42"
+        },
+        "rows": 5,
+        "column": "件数",
+        "quantity": 153,
+        "expression": "153*42",
+        "amount_yuan": "6426"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "配件.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"配件.csv\",\"column\":\"件数\",\"rows\":5,\"count\":5,\"skipped\":0,\"sum\":\"153\",\"min\":\"21\",\"max\":\"43\",\"mean\":\"30.6\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "153*42"
+          },
+          "output": "{\"expression\":\"153*42\",\"result\":\"6426\"}"
+        }
+      ],
+      "seconds": 0.016,
+      "checks": {
+        "expected_quantity": 153,
+        "expected_amount": 6426,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 6,
+      "mode": "goal",
+      "filename": "配件.csv",
+      "source": "批次,件数\nP01,36\nP02,27\nP03,21\nP04,43\nP05,26\n",
+      "price": 42,
+      "task": "根据 配件.csv 的件数列核算采购费用，每件 42 元。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为153件，采购总金额为6426元。",
+      "receipt": {
+        "selection": {
+          "name": "配件.csv",
+          "version": 1,
+          "digest": "8963131a73811a147fc507df99374575edf29e051028c7b70070537a09c1cc6f",
+          "price_yuan": "42"
+        },
+        "rows": 5,
+        "column": "件数",
+        "quantity": 153,
+        "expression": "153*42",
+        "amount_yuan": "6426"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "配件.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"配件.csv\",\"column\":\"件数\",\"rows\":5,\"count\":5,\"skipped\":0,\"sum\":\"153\",\"min\":\"21\",\"max\":\"43\",\"mean\":\"30.6\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "153*42"
+          },
+          "output": "{\"expression\":\"153*42\",\"result\":\"6426\"}"
+        }
+      ],
+      "seconds": 0.017,
+      "checks": {
+        "expected_quantity": 153,
+        "expected_amount": 6426,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 7,
+      "mode": "goal",
+      "filename": "卡扣.csv",
+      "source": "批次,件数\nP01,13\nP02,11\nP03,52\nP04,48\nP05,36\nP06,17\n",
+      "price": 29,
+      "task": "根据 卡扣.csv 的件数列核算采购费用，每件 29 元。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为177件，采购总金额为5133元。",
+      "receipt": {
+        "selection": {
+          "name": "卡扣.csv",
+          "version": 1,
+          "digest": "0ed81c9e85aed225a549a321d44f9a2f5fa003270b820d49806af540050cbecf",
+          "price_yuan": "29"
+        },
+        "rows": 6,
+        "column": "件数",
+        "quantity": 177,
+        "expression": "177*29",
+        "amount_yuan": "5133"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "卡扣.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"卡扣.csv\",\"column\":\"件数\",\"rows\":6,\"count\":6,\"skipped\":0,\"sum\":\"177\",\"min\":\"11\",\"max\":\"52\",\"mean\":\"29.5\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "177*29"
+          },
+          "output": "{\"expression\":\"177*29\",\"result\":\"5133\"}"
+        }
+      ],
+      "seconds": 0.016,
+      "checks": {
+        "expected_quantity": 177,
+        "expected_amount": 5133,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 7,
+      "mode": "hint",
+      "filename": "卡扣.csv",
+      "source": "批次,件数\nP01,13\nP02,11\nP03,52\nP04,48\nP05,36\nP06,17\n",
+      "price": 29,
+      "task": "根据 卡扣.csv 的件数列核算采购费用，每件 29 元。请用 csv_summary 汇总件数，再用 calculate 算金额。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为177件，采购总金额为5133元。",
+      "receipt": {
+        "selection": {
+          "name": "卡扣.csv",
+          "version": 1,
+          "digest": "0ed81c9e85aed225a549a321d44f9a2f5fa003270b820d49806af540050cbecf",
+          "price_yuan": "29"
+        },
+        "rows": 6,
+        "column": "件数",
+        "quantity": 177,
+        "expression": "177*29",
+        "amount_yuan": "5133"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "卡扣.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"卡扣.csv\",\"column\":\"件数\",\"rows\":6,\"count\":6,\"skipped\":0,\"sum\":\"177\",\"min\":\"11\",\"max\":\"52\",\"mean\":\"29.5\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "177*29"
+          },
+          "output": "{\"expression\":\"177*29\",\"result\":\"5133\"}"
+        }
+      ],
+      "seconds": 0.017,
+      "checks": {
+        "expected_quantity": 177,
+        "expected_amount": 5133,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 8,
+      "mode": "hint",
+      "filename": "转轴.csv",
+      "source": "批次,件数\nP01,18\nP02,23\nP03,49\nP04,26\nP05,15\nP06,11\n",
+      "price": 37,
+      "task": "根据 转轴.csv 的件数列核算采购费用，每件 37 元。请用 csv_summary 汇总件数，再用 calculate 算金额。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为142件，采购总金额为5254元。",
+      "receipt": {
+        "selection": {
+          "name": "转轴.csv",
+          "version": 1,
+          "digest": "8d6a1f846a5cdf1518ed94b848a02698a0511b9a58a9288f570656ccfaed1aeb",
+          "price_yuan": "37"
+        },
+        "rows": 6,
+        "column": "件数",
+        "quantity": 142,
+        "expression": "142*37",
+        "amount_yuan": "5254"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "转轴.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"转轴.csv\",\"column\":\"件数\",\"rows\":6,\"count\":6,\"skipped\":0,\"sum\":\"142\",\"min\":\"11\",\"max\":\"49\",\"mean\":\"23.66666666666666666666666667\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "142*37"
+          },
+          "output": "{\"expression\":\"142*37\",\"result\":\"5254\"}"
+        }
+      ],
+      "seconds": 0.016,
+      "checks": {
+        "expected_quantity": 142,
+        "expected_amount": 5254,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    },
+    {
+      "case": 8,
+      "mode": "goal",
+      "filename": "转轴.csv",
+      "source": "批次,件数\nP01,18\nP02,23\nP03,49\nP04,26\nP05,15\nP06,11\n",
+      "price": 37,
+      "task": "根据 转轴.csv 的件数列核算采购费用，每件 37 元。请读取数据再计算，最终答复须同时给出总件数（件）和采购总金额（元）。只读，不写文件。",
+      "model": null,
+      "state": "done",
+      "answer": "总件数为142件，采购总金额为5254元。",
+      "receipt": {
+        "selection": {
+          "name": "转轴.csv",
+          "version": 1,
+          "digest": "8d6a1f846a5cdf1518ed94b848a02698a0511b9a58a9288f570656ccfaed1aeb",
+          "price_yuan": "37"
+        },
+        "rows": 6,
+        "column": "件数",
+        "quantity": 142,
+        "expression": "142*37",
+        "amount_yuan": "5254"
+      },
+      "calls": 0,
+      "steps": [
+        {
+          "round": 0,
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "转轴.csv",
+            "column": "件数"
+          },
+          "output": "{\"name\":\"转轴.csv\",\"column\":\"件数\",\"rows\":6,\"count\":6,\"skipped\":0,\"sum\":\"142\",\"min\":\"11\",\"max\":\"49\",\"mean\":\"23.66666666666666666666666667\"}"
+        },
+        {
+          "round": 0,
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "142*37"
+          },
+          "output": "{\"expression\":\"142*37\",\"result\":\"5254\"}"
+        }
+      ],
+      "seconds": 0.016,
+      "checks": {
+        "expected_quantity": 142,
+        "expected_amount": 5254,
+        "qty": true,
+        "cost": true,
+        "both": true,
+        "read": true,
+        "calculator": true,
+        "sequence": true,
+        "done": true
+      }
+    }
+  ]
+}

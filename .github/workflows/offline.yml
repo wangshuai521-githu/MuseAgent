@@ -1,0 +1,40 @@
+name: Offline checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run application tests
+        run: python -B -X utf8 -m unittest discover -s tests -v
+      - name: Test browser arithmetic
+        run: node --test tests/test_site.cjs
+      - name: Replay 50 workflows with scripted responses
+        run: python -B -X utf8 evaluate.py --repeat 1
+      - name: Exercise the model-free task path and the scripted tool loop
+        run: |
+          python -B -X utf8 examples/purchase_suite.py --local
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -X utf8 examples/quickstart.py
+      - name: Check synthetic results and website examples
+        run: python -B -X utf8 examples/check_records.py

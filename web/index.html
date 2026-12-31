@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f9faff" />
+    <meta name="muse-session" content="__SESSION__" />
+    <title>MuseAgent · 个人工作区</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/panels.css" />
+    <script defer src="/vendor/marked.umd.js"></script>
+    <script defer src="/vendor/purify.min.js"></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div id="app" class="shell">
+      <div id="veil" data-action="close-side"></div>
+      <aside id="sidebar" aria-label="工作区导航">
+        <div class="brandline">
+          <button class="brand" data-action="new">
+            <img src="/mark.svg" width="37" height="37" alt="" /><span>Muse</span>
+          </button>
+          <button
+            id="sidehide"
+            class="icon-btn"
+            data-action="toggle-side"
+            aria-label="折叠侧栏"
+            title="折叠侧栏"
+            data-icon="panel-left-close"
+          ></button>
+        </div>
+        <button id="newTask" data-action="new">
+          <span data-icon="plus"></span>新建任务<span class="grow"></span><span class="keys">Ctrl K</span>
+        </button>
+        <nav>
+          <button data-action="search"><span data-icon="search"></span>搜索会话</button>
+          <button data-action="files">
+            <span data-icon="folder-closed"></span>资料库<span id="fileCount" class="counter"></span>
+          </button>
+          <button data-action="artifacts">
+            <span data-icon="layers-3"></span>我的成果<span id="artifactCount" class="counter"></span>
+          </button>
+          <button data-action="memory"><span data-icon="brain"></span>记忆</button>
+        </nav>
+        <div class="divider"></div>
+        <div id="historyLabel">最近会话</div>
+        <section id="history" aria-label="最近会话"></section>
+        <div class="side-footer">
+          <button data-action="settings"><span data-icon="settings-2"></span>设置</button>
+          <button id="workspace" data-action="workspace-menu">
+            <span class="avatar"><span data-icon="monitor"></span></span>
+            <span class="account-name">个人工作区<small>本地存储</small></span>
+            <span class="grow"></span><span data-icon="chevrons-up-down"></span>
+          </button>
+        </div>
+      </aside>
+      <main id="main">
+        <header id="topbar">
+          <button
+            id="sideopen"
+            class="icon-btn"
+            data-action="toggle-side"
+            aria-label="展开侧栏"
+            data-icon="panel-left-open"
+          ></button>
+          <button id="model" data-action="model-menu" title="切换模型"></button>
+          <div class="grow"></div>
+          <button class="plain" id="instructions" data-action="prompts" title="系统提示词">
+            <span data-icon="sliders-horizontal"></span><span class="optional-label">系统提示词</span>
+          </button>
+          <button
+            class="icon-btn"
+            id="panel-toggle"
+            data-action="inspector"
+            title="执行详情"
+            aria-label="执行详情"
+            data-icon="panel-right"
+            hidden
+          ></button>
+          <button
+            class="icon-btn"
+            data-action="more"
+            aria-label="更多操作"
+            title="更多操作"
+            data-icon="ellipsis"
+          ></button>
+        </header>
+        <div id="stage">
+          <div id="center">
+            <section id="thread" hidden aria-label="会话记录"></section>
+            <div id="welcome">
+              <div id="intro">
+                <div class="copy">
+                  <div class="salute" id="greeting">你好，我是 Muse</div>
+                  <h1>今天想完成什么<span>？</span></h1>
+                </div>
+                <div class="art" aria-hidden="true">
+                  <div class="light"></div>
+                  <img src="/muse.webp" alt="" />
+                  <svg class="twinkle a" viewBox="0 0 32 32">
+                    <path d="M16 0C18 13 19 14 32 16 19 18 18 19 16 32 14 19 13 18 0 16 13 14 14 13 16 0Z" />
+                  </svg>
+                  <svg class="twinkle b" viewBox="0 0 32 32">
+                    <path d="M16 0C18 13 19 14 32 16 19 18 18 19 16 32 14 19 13 18 0 16 13 14 14 13 16 0Z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <section id="composeArea">
+              <div id="composer">
+                <div id="attachments"></div>
+                <textarea
+                  id="task"
+                  rows="2"
+                  maxlength="16000"
+                  aria-label="输入任务"
+                  placeholder="把任务交给 Muse，输入需求或拖入文件…"
+                ></textarea>
+                <div id="toolbar">
+                  <button
+                    class="icon-btn"
+                    data-action="attach-menu"
+                    title="添加资料"
+                    aria-label="添加资料"
+                    data-icon="paperclip"
+                  ></button>
+                  <span class="vline"></span>
+                  <button id="mode" data-action="mode-menu"></button>
+                  <button id="reason" data-action="reason-menu" title="推理设置"></button>
+                  <button id="web" data-action="web-toggle" title="允许读取指定网页"></button>
+                  <span class="grow"></span>
+                  <button
+                    class="icon-btn"
+                    id="enlarge"
+                    data-action="enlarge"
+                    title="展开输入框"
+                    aria-label="展开输入框"
+                    data-icon="maximize-2"
+                  ></button>
+                  <button
+                    class="icon-btn"
+                    id="submit"
+                    data-action="submit"
+                    title="发送任务"
+                    aria-label="发送任务"
+                    disabled
+                    data-icon="arrow-up"
+                  ></button>
+                </div>
+              </div>
+              <div id="underComposer" hidden>Enter 发送 · Shift + Enter 换行</div>
+            </section>
+            <section id="starter">
+              <div class="section-top">
+                <h2>试试这些任务</h2>
+                <button class="plain" data-action="rotate"><span data-icon="refresh-cw"></span>换一组</button>
+              </div>
+              <div id="templates"></div>
+            </section>
+            <div class="bottom-fade"></div>
+          </div>
+          <aside id="inspector" hidden></aside>
+        </div>
+      </main>
+    </div>
+    <div id="drop-overlay" hidden>
+      <div><span data-icon="file-up"></span>松开以添加资料</div>
+    </div>
+    <input type="file" id="file-input" multiple hidden />
+    <div id="pop" role="menu" hidden></div>
+    <dialog id="modal"></dialog>
+    <div role="status" id="toast" hidden></div>
+    <noscript>请开启 JavaScript 后使用 Muse。</noscript>
+  </body>
+</html>

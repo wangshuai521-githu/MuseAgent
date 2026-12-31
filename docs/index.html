@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfbff">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="MuseAgent 是一款本地优先的开源采购助手。用示例直接核算每批明细，查看原件核查和写入审批的实际过程。">
+  <meta property="og:title" content="MuseAgent · 本地优先的采购助手">
+  <meta property="og:description" content="直接试算批次、追溯报价原文、审阅写入内容。无需注册。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wangshuai521-githu.github.io/MuseAgent/images/cover.png">
+  <link rel="icon" href="images/mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <title>MuseAgent · 本地优先的采购助手</title>
+</head>
+<body>
+<a class="skip" href="#calculator">跳到核算表</a>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.2a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.69 2.57 1.2 3.2.92.1-.71.38-1.2.7-1.48-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.13-2.96-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.54 10.54 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.76 1.13 2.96 0 4.23-2.57 5.16-5.02 5.44.4.34.75 1.02.75 2.06v3.01c0 .3.2.64.76.53A11 11 0 0 0 12 1.2Z"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="ext" viewBox="0 0 24 24"><path d="m6 18 12-12M7 6h11v11"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 1 7"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M4 9h16M4 14h16M10 9v11"/></symbol>
+  <symbol id="paper" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h5"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v12h1"/></symbol>
+</svg>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#top"><img src="images/mark.svg" alt="" width="35" height="35">MuseAgent</a>
+  <nav aria-label="页面导航"><a href="#calculator">在线试算</a><a href="#evidence">核对原件</a><a href="#desktop">本机应用</a></nav>
+  <div class="bar-right"><a class="source" href="https://github.com/wangshuai521-githu/MuseAgent"><svg><use href="#gh"/></svg>GitHub<svg class="small"><use href="#ext"/></svg></a><a class="primary compact" href="#install">获取本机版</a></div>
+</div></header>
+<main id="top">
+<section class="intro">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span>本地优先的开源采购助手 <span class="version">v1.2.0</span></div>
+      <h1>核对原件，<br><span>算清每一笔。</span></h1>
+      <p class="lede">用 MuseAgent 查证供应商承诺、核算采购明细、起草跟进消息。数字能复算，原文能回查，写入文件前由你确认。</p>
+      <div class="actions">
+        <a href="#install" class="primary"><svg><use href="#download"/></svg>下载本机版</a>
+        <a href="#desktop" class="secondary">看实际运行<svg><use href="#arr"/></svg></a>
+      </div>
+      <div class="quiet"><svg><use href="#lock"/></svg>此页无需登录，试算数据仅在当前浏览器处理。</div>
+    </div>
+    <div id="calculator" class="frame">
+      <div class="workbook">
+        <div class="wb-head">
+          <div class="head-name"><div class="tile"><svg><use href="#sheet"/></svg></div><div><h2 id="wb-title">批次核算</h2><small id="wb-help">改一改件数或单价，看看总价怎么变。</small></div></div>
+          <button id="reset" class="text-btn"><svg><use href="#icon-reset"/></svg>重置</button>
+        </div>
+        <div id="entry">
+          <div class="table-wrap">
+            <table aria-label="虚构采购批次"><thead><tr><th>批次</th><th>件数</th><th>小计（元）</th><th aria-label="删除"></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="row-tools">
+            <button id="add" class="text-btn plus"><span>＋</span>添加批次</button>
+            <label class="price">单价（元 / 件） <input id="price" inputmode="decimal" maxlength="11" autocomplete="off" value="27.00"></label>
+          </div>
+          <div id="error" role="alert" hidden></div>
+          <div class="total" aria-live="polite" aria-atomic="true">
+            <div><small>采购总金额</small>
+              <output id="amount" for="price">¥1,971.00</output>
+              <span id="equation">73 件 × 27.00 元</span>
+            </div>
+            <button id="review" class="primary compact">核对明细 <svg><use href="#arr"/></svg></button>
+          </div>
+        </div>
+        <div id="approval" hidden>
+          <pre id="receipt"></pre>
+          <p class="annotation">确认后生成一份本地 TXT 明细。不会发送消息或提交订单。</p>
+          <div class="review-actions"><button class="secondary compact" id="edit">返回修改</button><button class="primary compact" id="save"><svg><use href="#download"/></svg>确认并下载</button></div>
+          <p role="status" id="saved"></p>
+        </div>
+        <noscript>启用 JavaScript 后可试算。静态页面下方仍可查看本机应用，并下载源码。</noscript>
+      </div>
+      <div class="demo-caption"><span>浏览器试算 · 虚构示例</span><span>整表统一单价，不含税费与运费</span></div>
+    </div>
+  </div>
+</section>
+<section id="evidence" class="block">
+  <div class="wrap">
+    <div class="section-heading"><div><div class="kicker">原件核查</div><h2>数字一样，条件也一样吗？</h2></div><p>切换一条原文，看看结论如何变化。下面是本机核查引擎对虚构材料的实际输出。</p></div>
+    <div class="evidence-panel">
+      <div class="examples" id="examples" role="group" aria-label="选择案例"></div>
+      <div id="case">
+        <div class="case-top"><div><div class="label">待核实的问题</div><h3 id="question"></h3></div>
+          <div id="choice" role="group" aria-label="切换原件"><button data-index="0" aria-pressed="true">原件 A</button><button data-index="1" aria-pressed="false">原件 B</button></div>
+        </div>
+        <div id="quotation"></div>
+        <div class="verdict" aria-live="polite"><b id="decision"></b><p id="reason"></p></div>
+      </div>
+    </div>
+    <p class="footnote">原文匹配仅说明材料中出现了相关表述。签署情况、完整条款与实际效力仍须人工核实。</p>
+  </div>
+</section>
+<section id="desktop" class="block desktop">
+  <div class="wrap">
+    <div class="section-heading"><div><div class="kicker">本机工作区</div><h2>每次写入，都能先看清内容。</h2></div><p>本机版支持导入资料、调用工具和审批草稿。下面用虚构的展商笔记展示一次实际操作。</p></div>
+    <div class="gallery">
+      <div class="preview">
+        <button id="zoom" aria-label="放大应用截图"><img id="shot" loading="lazy" width="1440" height="900" src="images/approval.png" alt="在审批稿中添加无依据的承诺时，保存按钮被禁用。"><span>放大查看 ↗</span></button>
+      </div>
+      <div class="gallery-list" role="group" aria-label="切换应用截图">
+        <button data-shot="sources"><small>01</small><span><b>只查原件</b><em>历史回复和旧稿不作为承诺的证据。</em></span></button>
+        <button data-shot="quote"><small>02</small><span><b>查看引文</b><em>对照文件、版本和行号找到原句。</em></span></button>
+        <button data-shot="approval" aria-pressed="true"><small>03</small><span><b>审核改稿</b><em>新增“已书面承诺 99.9%”缺乏依据，常规保存会暂停。</em></span></button>
+        <button data-shot="saved"><small>04</small><span><b>确认保存</b><em>写入后回读核对。消息只保存为草稿，不会自动发给对方。</em></span></button>
+      </div>
+    </div>
+    <div class="trace">
+      <div><div class="kicker">本机模型实录 · Qwen3.5 2B</div><h3>81 件产品，需要多少包装材料？</h3>
+        <p>每件用 23 克。模型自行选择工具，<span id="requests"></span>最后得出 <strong>1,863 克</strong>。点开每步查看调用和结果。</p>
+        <a class="text-link" href="https://github.com/wangshuai521-githu/MuseAgent/blob/main/docs/results/loop.json">查看完整记录 <svg><use href="#ext"/></svg></a></div>
+      <div id="steps"></div>
+    </div>
+  </div>
+</section>
+<section id="install" class="block">
+  <div class="wrap install">
+    <div>
+      <div class="kicker">开始使用</div><h2>把 MuseAgent 带回本机。</h2>
+      <p>Windows x64 · Python 3.11 或更新版本<br>源码包不包含模型、推理引擎或个人工作区。</p>
+      <div class="actions"><a class="primary" href="https://github.com/wangshuai521-githu/MuseAgent/archive/refs/heads/main.zip"><svg><use href="#download"/></svg>下载源码 ZIP</a>
+        <a class="text-link" href="https://github.com/wangshuai521-githu/MuseAgent#readme">查看 GitHub <svg><use href="#ext"/></svg></a></div>
+    </div>
+    <ol class="guide">
+      <li><b>解压并启动</b><p>安装好 Python 后，双击 <code>启动 Muse.cmd</code>，应用会在默认浏览器的本机地址打开。</p></li>
+      <li><b>试算一张表</b><p>在首页选“核算采购批次”。无需模型即可复算示例、导入自己的表格或核查原件中的承诺。</p></li>
+      <li><b>按需启用模型</b><p>要用通用对话和起草功能，双击 <code>安装本地模型.cmd</code>，首次约下载 1.31 GB。若选择远程服务，相关内容会交给该服务处理。</p></li>
+    </ol>
+  </div>
+</section>
+</main>
+<footer><div class="wrap bar"><a class="brand" href="#top"><img src="images/mark.svg" width="28" height="28" alt="">MuseAgent</a>
+  <div class="links"><a href="https://github.com/wangshuai521-githu/MuseAgent/blob/main/LICENSE">MIT 许可</a><a href="https://github.com/wangshuai521-githu/MuseAgent/blob/main/docs/architecture.md">架构</a><a href="https://github.com/wangshuai521-githu/MuseAgent/blob/main/docs/evaluation.md">复现记录</a><a href="https://github.com/wangshuai521-githu/MuseAgent/issues">反馈</a></div></div></footer>
+<dialog id="viewer"><button id="dismiss" aria-label="关闭大图"><svg><use href="#close"/></svg></button><img alt="" id="full"></dialog>
+<script src="cases.js"></script>
+<script src="batches.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
