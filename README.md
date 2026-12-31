@@ -2,7 +2,7 @@
 
 **能回查原件、复算采购明细、在写入前让你改稿的本地助手。**
 
-[在线试算](https://wangshuai521-githu.github.io/MuseAgent/) · [下载源码](https://github.com/wangshuai521-githu/MuseAgent/archive/refs/heads/main.zip) · [操作手册](使用说明.md) · [运行原理](docs/architecture.md) · [复现记录](docs/evaluation.md) · [MIT](LICENSE)
+[在线试算](https://wangshuai521-githu.github.io/MuseAgent/) · [下载 1.2.0 源码包](https://github.com/wangshuai521-githu/MuseAgent/releases/download/v1.2.0/MuseAgent-1.2.0.zip) · [版本说明与校验值](https://github.com/wangshuai521-githu/MuseAgent/releases/tag/v1.2.0) · [操作手册](使用说明.md) · [运行原理](docs/architecture.md) · [复现记录](docs/evaluation.md) · [MIT](LICENSE)
 
 [![MuseAgent 批次核算，示例 73 件共 1,971 元](docs/images/cover.png)](https://wangshuai521-githu.github.io/MuseAgent/)
 
