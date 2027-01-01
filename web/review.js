@@ -36,7 +36,11 @@ export function exportReview(r) {
     receipts: r.receipts || [],
     evidence: r.evidence || [],
     findings: r.findings || [],
+    assessment: r.assessment || null,
+    requests: r.requests || [],
+    input_stamps: r.input_stamps || [],
     calculation: r.calculation || null,
+    consumption: r.consumption || null,
     sources: r.checked_sources || [],
     attachments: r.attachments || [],
     context: r.context,
@@ -185,16 +189,37 @@ export function reviewPanel(r) {
       esc(calc.expression) + ' = ' + esc(calc.amount_yuan) +
       ' 元</code><div>原件正文 SHA-256</div><code>' + esc(calc.selection.digest) + '</code></details>'
     : ''
-  const receipts = calculation + (r.receipts || [])
+  const decisions = {
+    wording_match: '找到匹配措辞，签署与效力仍需复核',
+    no_source: '缺少原件，无法确认',
+    partial: '仅检查了部分原件，需复核',
+    review: '存在限制、疑点或冲突，需复核',
+    insufficient: '现有原件不足以确认承诺',
+  }
+  const assessment = r.assessment
+    ? '<div class="requirement"><strong>承诺核查</strong>　' +
+      esc(decisions[r.assessment.decision] || '需复核') + '</div>'
+    : ''
+  const usage = r.consumption
+  const detail = usage
+    ? '<details class="receipt"><summary>查看材料用量复算依据</summary><div>' +
+      esc(usage.source.name) + ' · v' + usage.source.version + ' · ' + usage.rows +
+      ' 批。模型选择工具，最终字段由程序根据原件和工具结果生成。</div><code>' +
+      esc(usage.expression) + ' = ' + esc(usage.amount) + ' ' + esc(usage.unit) +
+      '</code><div>原件正文 SHA-256</div><code>' + esc(usage.source.sha256) + '</code></details>'
+    : ''
+  const receipts = calculation + detail + (r.receipts || [])
     .map(
       (receipt) =>
         `<details class="receipt"><summary>${esc(receipt.name)} · v${receipt.version} 写入记录</summary>
     <div>${stamp(receipt.approved)} 确认 · ${count(receipt.size)} 字${receipt.adjusted ? ' · 手动修改' : ''}${receipt.exception ? ' · 例外保留' : ''}${receipt.recovered ? ' · 已恢复' : ''}</div>
-    <div>操作编号 ${esc(receipt.id)}</div><div>SHA-256</div><code>${esc(receipt.sha256)}</code></details>`,
+    <div>操作编号 ${esc(receipt.id)}</div><div>回读正文 SHA-256</div><code>${esc(receipt.sha256)}</code>
+    ${receipt.approved_sha256 ? '<div>审批稿 SHA-256</div><code>' + esc(receipt.approved_sha256) + '</code>' : ''}
+    ${(receipt.inputs || []).map(d => '<div>原件 ' + esc(d.name) + ' · v' + d.version + '</div><code>' + esc(d.sha256) + '</code>').join('')}</details>`,
     )
     .join('')
   return `<section class="quality"><h4>交付验收<span class="verdict ${esc(a.verdict)}">${reviewTitle(r)}</span></h4>
-    ${results || requirements}${results && requirements ? '<details class="receipt"><summary>本次要求</summary>' + requirements + '</details>' : ''}
+    ${assessment}${results || requirements}${results && requirements ? '<details class="receipt"><summary>本次要求</summary>' + requirements + '</details>' : ''}
     ${a.fixes ? '<div class="fix-count">已要求修正 ' + a.fixes + ' 次</div>' : ''}${findings}${sources}${receipts}</section>`
 }
 export function budgetRows(r) {

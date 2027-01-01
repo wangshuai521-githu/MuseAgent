@@ -80,7 +80,7 @@ def bind(doc, price):
     return Selection(doc["id"], doc["name"], doc["version"], digest, price)
 
 
-def select(store, task, docs, attachments):
+def original(task, docs, attachments):
     """Named originals take precedence. Never silently substitute another attachment."""
     explicit = {d["id"] for d in attachments}
     candidates = [d for d in docs if (d["kind"] == "file" or d["kind"] == "sample" and d["id"] in explicit)
@@ -103,6 +103,11 @@ def select(store, task, docs, attachments):
         if len(found) != 1:
             raise Problem(SELECT_ERROR)
         doc = found[0]
+    return doc, task
+
+
+def select(store, task, docs, attachments):
+    doc, task = original(task, docs, attachments)
     raw = re.sub(r"\s+", "", unicodedata.normalize("NFKC", task))
     prices = list(PRICE.finditer(raw))
     if len(prices) != 1:

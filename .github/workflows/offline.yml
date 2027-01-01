@@ -16,13 +16,13 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - name: Run application tests
@@ -38,3 +38,18 @@ jobs:
           python -B -X utf8 examples/quickstart.py
       - name: Check synthetic results and website examples
         run: python -B -X utf8 examples/check_records.py
+      - name: Generate a fresh run without a model
+        run: python -B -X utf8 examples/evidence_run.py --out proof/evidence.json
+      - name: Retrieve the reviewed independent grader
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: wangshuai521-githu/agent-evidence-handbook
+          ref: 22a41ba2b99086411e8936e6736de3be70a123b3
+          path: handbook
+          persist-credentials: false
+      - name: Grade the new run and the two public trace bundles
+        run: |
+          foreach ($file in @('proof/evidence.json','docs/results/evidence-qwen.json','docs/results/evidence-offline.json')) {
+            node handbook/tools/verify.cjs $file
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }

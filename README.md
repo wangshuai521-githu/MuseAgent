@@ -2,11 +2,19 @@
 
 **能回查原件、复算采购明细、在写入前让你改稿的本地助手。**
 
-[在线试算](https://wangshuai521-githu.github.io/MuseAgent/) · [下载 1.2.0 源码包](https://github.com/wangshuai521-githu/MuseAgent/releases/download/v1.2.0/MuseAgent-1.2.0.zip) · [版本说明与校验值](https://github.com/wangshuai521-githu/MuseAgent/releases/tag/v1.2.0) · [操作手册](使用说明.md) · [运行原理](docs/architecture.md) · [复现记录](docs/evaluation.md) · [MIT](LICENSE)
+[在线试算](https://wangshuai521-githu.github.io/MuseAgent/) · [独立验收](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html) · [下载 1.3.0 源码包](https://github.com/wangshuai521-githu/MuseAgent/releases/download/v1.3.0/MuseAgent-1.3.0.zip) · [版本说明与校验值](https://github.com/wangshuai521-githu/MuseAgent/releases/tag/v1.3.0) · [操作手册](使用说明.md) · [运行原理](docs/architecture.md) · [复现记录](docs/evaluation.md) · [MIT](LICENSE)
 
 [![MuseAgent 批次核算，示例 73 件共 1,971 元](docs/images/cover.png)](https://wangshuai521-githu.github.io/MuseAgent/)
 
 A local-first Python agent for checking supplier claims, verifying purchase totals and reviewing file writes. The [browser demo](https://wangshuai521-githu.github.io/MuseAgent/) works without an account, a model or an API key.
+
+## 从一条可复测的记录开始
+
+打开 **[《可核验的 Agent》独立验收页](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html)**，试着把 1,863 克写成 1,813 克，或删掉报价过期的那一行。验收代码在另一个仓库，对照预先保存的原件、算式与回执重新计算。浏览网页无需安装，不会唤起作者的电脑。
+
+- **核验已有记录**。网页版和离线手册都能打开十项固定虚构任务。千问实录有 4 项共 6 次模型请求，5 项由规则处理，1 项由脚本驱动。审批动作由脚本模拟。
+- **自己执行**。在空目录解压本项目，在项目根目录运行 `python -B -X utf8 examples/evidence_run.py --out offline.json`，把生成的文件导入验收页。装好模型后，改用 `python -B -X utf8 examples/evidence_run.py --qwen --out qwen.json` 进行实际推理。详细说明见[复测协议](docs/reproduce.md)。
+- **不用在自己的电脑装模型**。Fork 本公开仓库，检查工作流与账户额度后，在自己的 Actions 页面手动运行 **Evidence run**，明确选择 `qwen` 才安装模型。只执行固定虚构样例，不接收外部任务。也可把[复测指令](https://wangshuai521-githu.github.io/agent-evidence-handbook/reproduce.txt)交给有执行权限的 Agent。
 
 ## 从一张采购表开始
 
@@ -30,6 +38,7 @@ python -B -X utf8 start.py
 | --- | --- |
 | 网页改数、核对、下载 | 浏览器直接试算。不会访问本机工作区 |
 | 本机核算批次 | 无需模型。实际调用 `csv_summary` 和 `calculate`，再和逐行复算结果核对 |
+| 按每件用量算包装材料 | 支持限定的单表任务。模型选择读表方法，程序核对数量和乘数，必要时补算，最终数字来自核验字段 |
 | 核查原件中的承诺 | 默认本机配置即使未装模型也能用。模型可辅助排序，判断依据来自原件 |
 | 多轮问答、工具选择、起草跟进消息 | 双击 **安装本地模型.cmd**，或在设置中配置兼容的模型服务 |
 
@@ -45,8 +54,8 @@ python -B -X utf8 start.py
 
 [只查原件](docs/images/sources.png) → [查看行号](docs/images/quote.png) → [审核改稿](docs/images/approval.png) → [保存后回读](docs/images/saved.png)
 
-- **保留原文。** 核查会区分产品型号、版本、计价单位、含税口径、起算点和相邻的适用限制。找到匹配措辞后仍要核对签署、完整条件和实际效力。
-- **由你批准。** 模型请求写入时，可以修改、拒绝或确认。普通保存后会回读核对。允许例外保留的草稿会单独标记。应用不会替你发消息或下订单。
+- **保留原文。** 核查会区分产品型号、版本、计价单位、含税口径、起算点、币种、过期或尚未生效的说明和相邻的适用限制。找到匹配措辞后仍要核对签署、完整条件和实际效力。
+- **由你批准。** 模型请求写入时，可以修改、拒绝或确认。审批时与实际写入时会核对关联原件的版本和摘要。普通保存后会回读核对审批稿。允许例外保留的草稿会单独标记。应用不会替你发消息或下订单。
 - **保存在本机。** 会话、资料和成果位于 `data/`，本机模型位于 `runtime/`。两个目录均被 Git 忽略。导出的验收记录可能包含原文和业务信息，分享前请检查。
 
 ## 开发与复现
@@ -57,7 +66,9 @@ python -B -X utf8 examples/quickstart.py
 python -B -X utf8 examples/check_records.py
 ```
 
-第一条命令运行应用测试。第二条用脚本代替模型，真实执行工具。第三条核验合成数据和网站示例。要查看模型自主选择工具的示例，见[本机推理记录](docs/results/loop.json)与[复现步骤](docs/evaluation.md)。
+第一条命令运行应用测试。第二条用脚本代替模型，真实执行工具。第三条核验合成数据和网站示例。[本机推理记录](docs/results/loop.json)中，千问读取整表后跳过了计算器，程序按原件补算。详见[复现步骤](docs/evaluation.md)和[历史失误](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html#failures)。
+
+50 个已知场景各运行三次，首次符合预期 141/150，最终符合预期 150/150，含 6 次自动修订和 3 次脚本模拟改稿。111 次任务实际请求模型。固定题集包含拒绝和恢复，不代表陌生任务的成功率。应用面向个人本机使用，尚未做多租户隔离、外部交易对账或真实流量下的服务承诺。
 
 [版本说明](CHANGELOG.md) · [组件与许可](组件与许可.md) · [提交问题](https://github.com/wangshuai521-githu/MuseAgent/issues)
 

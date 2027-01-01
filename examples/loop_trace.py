@@ -20,8 +20,10 @@ from storage import Store
 from version import POLICY_HASH
 
 CSV = "批次,件数\n一,17\n二,28\n三,36\n"
+OPEN_QUESTION = ("请计算批次.csv 中所有批次的包装材料用量，每件用 23 克。"
+                 "请先读取数据再计算，分别给出总件数（件）和包装材料总用量（克），不保存文件。")
 QUESTION = ("请计算批次.csv 中所有批次的包装材料用量，每件用 23 克。"
-            "请先读取数据再计算，分别给出总件数（件）和包装材料总用量（克），不保存文件。")
+            "请先读表，再调用 calculate 工具计算总用量。最后给出总件数（件）和包装材料总用量（克），不保存文件。")
 
 
 def record(body=CSV, prompt=QUESTION):
@@ -42,6 +44,7 @@ def record(body=CSV, prompt=QUESTION):
                 "turn": len(rounds) + 1,
                 "returned": returned,
                 "requested": [item["function"] for item in reply.get("tool_calls", [])],
+                "draft": reply.get("content", "") if not reply.get("tool_calls") else "",
             })
             return reply, usage
 
@@ -68,6 +71,7 @@ def record(body=CSV, prompt=QUESTION):
                         rounds=rounds, answer=result["answer"], status=result["state"],
                         steps=[{k:s.get(k) for k in ("round","name","state","args","output")}
                                for s in result["steps"] if s.get("name")],
+                        consumption=result.get("consumption"), error=result["error"],
                         model_requests=result["model_requests"])
         finally:
             manager.close()
@@ -92,6 +96,10 @@ def verify(trace):
     requests = [(r["turn"], req["name"]) for r in phases for req in r["requested"]]
     csv_turns = [t for t, name in requests if name in {"csv_summary", "read_file"}]
     calc_turns = [t for t, name in requests if name == "calculate"]
+    proof = trace.get("consumption") or {}
+    if proof.get("formula_source") == "controller" and proof.get("repair") in ("missing_formula", "unbound_formula"):
+        calc_turns = [t["round"] for t in trace.get("steps", []) if t["name"] == "calculate"
+                      and t["state"] == "done" and t["args"].get("expression") == str(total) + "*23"]
     returned = [(r["turn"], x) for r in phases for x in r["returned"]]
     def same_csv(x):
         if x.get("name") != "批次.csv":
@@ -112,12 +120,13 @@ def verify(trace):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--local", action="store_true", help="Run the real local model")
+    p.add_argument("--open-task", action="store_true", help="No explicit calculator requirement in the prompt")
     p.add_argument("--out", type=Path, help="Create a new local JSON record")
     args = p.parse_args()
     if args.local:
-        trace = record()
+        trace = record(prompt=OPEN_QUESTION if args.open_task else QUESTION)
     else:
-        path = HERE.parent / "docs" / "results" / "loop.json"
+        path = HERE.parent / "docs" / "results" / ("loop-open.json" if args.open_task else "loop.json")
         trace = json.loads(path.read_text(encoding="utf-8"))
     if args.out:
         args.out.parent.mkdir(exist_ok=True, parents=True)
@@ -128,6 +137,7 @@ def main():
     for row in trace["rounds"]:
         print(row["turn"], "received:", row["returned"], "requested:", row["requested"])
     print(trace["answer"])
+    print("Calculation source:", (trace.get("consumption") or {}).get("formula_source", "legacy"))
     passed = verify(trace)
     print("Numeric fields:", check_fields(trace))
     print("File -> calculator -> two fields:", "PASS" if passed else "REVIEW")

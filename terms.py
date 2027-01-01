@@ -18,9 +18,43 @@ TRIGGER = re.compile(
     r"(?:完成|通过|之)?(?:之日起|之日|后|起|翌日)"
 )
 LIMIT = re.compile(
-    r"仅限|仅(?:适用|针对|对|面向|向|供|在)|限于|限定|限[定在本]|"
+    r"仅限|仅(?:适用|针对|对|面向|向|供|在|当)|限于|限定|限[定在本]|限前.{1,8}(?:名|位|单|家)|"
     r"前提|达到.{0,8}方可|满.{1,9}(?:才|可|方|件|台|元)|除外|不适用|另需|须满足|需满足|起订|门槛为"
 )
+VALIDITY = re.compile(
+    r"过期|已到期|未生效|尚未.{0,8}生效|不再适用|不再执行|未盖章|未签署|"
+    r"被.{0,12}(?:替代|取代|覆盖)|以.{0,16}为准|须经.{0,18}(?:后|方|生效)|"
+    r"有效期(?:至|为|限|截)|有效至|截止至|现(?:已)?(?:调整|改|变更)为|修订为"
+)
+RELATED = re.compile(
+    r"^(?:(?:该|本|上述|以上|此|原|前述)(?:项|份|则|笔|条)?(?:条款|承诺|保证|约定|协议|合同|服务|优惠|报价|价格|单价|保修|费用|政策)|"
+    r"(?:上述|以上|前述|本条|此条|该条)(?:内容|所述|规定)?(?:已|须|需|尚|不|作废|仅)|"
+    r"仅当|限前|现(?:已)?(?:调整|改|变更)为|修订为|有效期|有效至|须经|币种|计价币种)"
+)
+FOREIGN = {
+    "美元": r"美元|美金|(?<![a-z])usd(?![a-z])|[$]",
+    "欧元": r"欧元|(?<![a-z])eur(?![a-z])|€",
+    "港元": r"港元|港币|(?<![a-z])hkd(?![a-z])",
+    "日元": r"日元|日币|(?<![a-z])jpy(?![a-z])",
+    "英镑": r"英镑|(?<![a-z])gbp(?![a-z])|£",
+}
+
+
+def currencies(text):
+    found = {name for name, pattern in FOREIGN.items() if re.search(pattern, text)}
+    if re.search(r"人民币|(?<![a-z])(?:rmb|cny)(?![a-z])", text):
+        found.add("人民币")
+    return found
+
+
+def linked_note(text, topics):
+    line = re.sub(r"^(?:(?:注|备注|附注|注意|补充(?:协议|通知)?|说明|修订)[:：]\s*)+",
+                  "", text.lstrip(" \t#*->•"))
+    if (RELATED.search(line) or any(t in line for t in topics)
+            or re.search(r"(?:上述|前述|以上|此|该)(?:条款|承诺|约定|协议|合同|报价|规定|政策|保证|服务)", line)):
+        return True
+    return bool({"报价", "单价", "价格", "金额"} & set(topics)
+                and re.match(r"^(?:报价|价格|单价|币种|计价币种)", line))
 NOTE = re.compile(
     r"^(?:(?:本|该|以上|上述|此|以下|适用|服务|优惠|注意|补充|备注|附注|范围).{0,8})?"
     r"(?:条款|范围|服务|订单|优惠|政策|权益|约定|条件|仅限|限定|仅适用|仅针对|仅面向|仅对|"
@@ -77,6 +111,10 @@ def tax(text):
 
 
 def scope_note(text, topics):
+    if linked_note(text, topics) and (
+        VALIDITY.search(text) or LIMIT.search(text) or re.search(r"币种|结算货币", text)
+    ):
+        return True
     line = text.lstrip(" \t#*->•")
     line = re.sub(r"^(?:注|备注|附注|注意|补充)[:：]\s*", "", line)
     if NOTE.search(line) and (LIMIT.search(line) or any(p.search(line) for p in SCOPE.values())):
@@ -95,6 +133,12 @@ def warnings(question, clause, notes=()):
     s = numeric_text(clause)
     context = "\n".join([s, *(numeric_text(n) for n in notes)])
     reasons = []
+    if VALIDITY.search(context):
+        reasons.append("存在变更、期限或生效条件，需核对有效版本")
+    if re.search(r"\d\s*(?:万?元|人民币|美元|欧元|港元|日元)|报价|单价|价格", q):
+        asked, stated = currencies(q), currencies(context)
+        if (asked and asked != stated) or len(stated) > 1 or (not asked and stated - {"人民币"}):
+            reasons.append("币种不一致或未写明")
     checks = (
         ("型号", lambda t: set(MODEL.findall(t))),
         ("产品版本", lambda t: set(EDITION.findall(t))),

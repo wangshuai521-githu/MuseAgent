@@ -484,6 +484,15 @@ def summarize(rows):
         ]
         return {
             "tasks": len(group),
+            "scenarios": len({r["id"] for r in group}),
+            "passed_every_trial": sum(
+                all(t["ok"] for t in group if t["id"] == scenario)
+                for scenario in {r["id"] for r in group}
+            ),
+            "first_pass_every_trial": sum(
+                all(t["first_pass"] for t in group if t["id"] == scenario)
+                for scenario in {r["id"] for r in group}
+            ),
             "passed": good,
             "success_rate": round(good / len(group), 4),
             "first_pass": sum(r["first_pass"] for r in group),

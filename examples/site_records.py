@@ -21,6 +21,12 @@ def render():
                              reason=r["answer"].splitlines()[0]) for r in (a, b)],
         })
 
+    pack = json.loads((RESULTS / "evidence-offline.json").read_text(encoding="utf8"))
+    pair = [r for r in pack["cases"] if r["id"] in ("valid", "expired")]
+    samples.insert(0, {"label": "报价过期", "question": pair[0]["task"].removeprefix("查原件，"),
+        "records": [dict(source=r["sources"][0]["body"],
+                         found=r["assessment"]["decision"] == "wording_match",
+                         reason=r["answer"].splitlines()[0]) for r in pair]})
     trace = json.loads((RESULTS / "loop.json").read_text(encoding="utf8"))
     entries = []
     labels = {"read_file": "读取原件", "search_files": "查找表格",
@@ -39,8 +45,9 @@ def render():
             detail = result["column"] + " = " + result["sum"]
         else:
             raise ValueError("Inspect the new tool before publishing")
-        entries.append(dict(title=labels[tool], tool=tool, detail=detail))
-    entries.append(dict(title="返回结果", tool="Qwen3.5 2B", detail=trace["answer"].replace("**", "")))
+        origin = "程序补算" if tool == "calculate" and trace["consumption"]["repair"] else labels[tool]
+        entries.append(dict(title=origin, tool=tool, detail=detail))
+    entries.append(dict(title="核对后交付", tool="MuseAgent", detail=trace["answer"]))
     data = dict(cases=samples, steps=entries, requests=trace["model_requests"])
     return "const MUSE_EXAMPLES = " + json.dumps(data, ensure_ascii=False, indent=2).replace(
         "<", r"\u003c") + "\n"

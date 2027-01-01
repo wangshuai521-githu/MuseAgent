@@ -483,9 +483,15 @@ def parse_response(res, on_text, on_phase, cancelled, local=False):
         if block.get("error"):
             raise Problem("模型服务在生成过程中报告错误。")
         if block.get("usage"):
-            usage = {
-                k: int(block["usage"].get(k) or 0) for k in ("prompt_tokens", "completion_tokens")
-            }
+            fields = block["usage"]
+            if not isinstance(fields, dict):
+                raise Problem("模型服务用量字段无效。")
+            for name in ("prompt_tokens", "completion_tokens"):
+                value = fields.get(name)
+                if value is not None:
+                    if type(value) is not int or value < 0:
+                        raise Problem("模型服务返回了无效的 token 数量。")
+                    usage[name] = value
         if not block.get("choices"):
             continue
         choice = block["choices"][0]

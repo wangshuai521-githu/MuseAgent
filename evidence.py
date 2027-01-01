@@ -10,15 +10,15 @@ from collections import defaultdict
 from pathlib import Path
 
 from evaluator import check
-from storage import Problem, compact
-from terms import numeric_text, scope_note, value_key, warnings
+from storage import Problem, compact, source_stamp
+from terms import VALIDITY, linked_note, numeric_text, scope_note, value_key, warnings
 
 SOURCES = {"file", "sample"}
 CLAIM = re.compile(
     r"承诺|保证|保障|担保|确保|书面确认|签约|签署|包准|达标|合同约定|订立|已同意|已确认|已明确答应"
 )
 UNCERTAIN = re.compile(
-    r"预计|可能|或许|有望|计划|目标|争取|意向|口头|假设|仅供|示例|参考值|需要|尚需|另行|暂不|未定|"
+    r"预计|可能|或许|有望|计划|目标|争取|意向|口头|假设|仅供|示例|参考值|需要|尚需|另行|暂不|未定|拟(?:向.{0,8})?(?:书面|正式)?(?:承诺|保证|签订)|"
     r"不(?:会|予|再|能|得)?(?:提供|负责|达到|包含|包括|支持|免费|接受|承担|交付|安装|维修|赠送|履行|完成|安排)|拒绝|排除|不在.{0,8}范围|不含(?!税|增值税)|不适用|非免费|撤销|废止|终止|中止|已被替代|不再有效|"
     r"待定|待核|待确认|待评估|待签|待回复|待协商|取决于|视情况|初步|不确定|不保证|不承诺|"
     r"未(?:作|给|签|能|曾|正式|书面|确认|承诺|保证|明确|达成)|无(?:法|书面|承诺)|取消|撤回|作废|失效|并非|并没|尚未|不构成|是否|如果|若|[?？]|"
@@ -391,9 +391,11 @@ class Evidence:
         self.verified_export = None
         self.findings = []
         self.conclusion = ""
+        self.assessment = None
         self._values = defaultdict(list)
         self._conditions = []
         self._sources = {}
+        self.stamps = {}
         self._by_name = {d["name"].casefold(): d for d in self.docs}
         self._subjects = {
             Path(d["name"]).stem for d in self.docs if 1 < len(Path(d["name"]).stem) <= 45
@@ -402,9 +404,9 @@ class Evidence:
 
     def _lines(self, doc):
         if doc["id"] not in self._sources:
-            self._sources[doc["id"]] = self.store.doc(doc["id"], doc["version"])[
-                "body"
-            ].splitlines()
+            source = self.store.doc(doc["id"], doc["version"])
+            self.stamps[doc["id"]] = source_stamp(source)
+            self._sources[doc["id"]] = source["body"].splitlines()
         return self._sources[doc["id"]]
 
     def scan(self, check_cancel=lambda: None):
@@ -443,12 +445,15 @@ class Evidence:
                     if len(rows) < 25:
                         pos = normalized(line).find(re.split("[^0-9.]", value)[0])
                         rows.append(_chunk(doc, i, line, max(0, pos)))
-                if len(self._conditions) < 1200 and (
-                    REVOKED.search(line)
+                if (
+                    REVOKED.search(line) or VALIDITY.search(line)
                     or ((vals or words) and (CLAIM.search(line) or UNCERTAIN.search(line)))
                 ):
-                    match = REVOKED.search(line) or CLAIM.search(line) or UNCERTAIN.search(line)
-                    self._conditions.append(_chunk(doc, i, line, match.start()))
+                    if len(self._conditions) >= 1200:
+                        self.partial = True
+                    else:
+                        match = REVOKED.search(line) or VALIDITY.search(line) or CLAIM.search(line) or UNCERTAIN.search(line)
+                        self._conditions.append(_chunk(doc, i, line, match.start()))
                 if score and not (line.strip().startswith("#") and not hits):
                     pos = folded.find(words[0]) if words else 0
                     if hits:
@@ -469,7 +474,13 @@ class Evidence:
             lines = self._lines(doc)
             for index in (row["line"] - 2, row["line"]):
                 if 0 <= index < len(lines) and scope_note(lines[index], topics):
-                    notes.append(_chunk(doc, index + 1, lines[index]))
+                    raw = lines[index]
+                    parties = _parties(raw)
+                    subject = _parties(clause) or _parties(claim)
+                    if parties and subject and not subject.intersection(parties):
+                        continue
+                    mark = VALIDITY.search(raw)
+                    notes.append(_chunk(doc, index + 1, raw, mark.start() if mark else 0))
         related = [p for p in _parts(row["quote"]) if p != clause and scope_note(p, topics)]
         reasons = warnings(claim, clause, related + [r["quote"] for r in notes])
         requested = set(amounts(claim))
@@ -497,7 +508,11 @@ class Evidence:
                 continue
             nearby = row["id"] == other["id"] and abs(other["line"] - row["line"]) <= 3
             same_metric = bool(topics and any(t in q for t in topics))
-            if REVOKED.search(q) and (same_metric or nearby):
+            if (REVOKED.search(q) or VALIDITY.search(q)) and (
+                same_metric or (nearby and (linked_note(q, topics) or re.match(
+                    r"^(?:[（(]?(?:补充|通知|备注|注)[:：]?\s*)?(?:现已|已|予以)?(?:撤销|撤回|取消|废止|失效|作废|终止|过期)", q
+                )))
+            ):
                 notes.append(other)
             elif same_metric and (CLAIM.search(q) or UNCERTAIN.search(q)):
                 different = set(amounts(q)) - base
@@ -960,6 +975,17 @@ class Evidence:
             sources.sort(key=lambda r: (r not in strongest, r["name"], r["line"]))
         self.report_rows = sources
         self.cited = sources
+        # A wording match is not a legal conclusion. Keep it separate from finding
+        # a number, finishing a task or successfully returning an API response.
+        self.assessment = {
+            "decision": ("partial" if self.partial else "no_source" if not self.scanned
+                         else "review" if conflicts or uncertain or mismatched or restrictions
+                         else "wording_match" if strongest else "insufficient"),
+            "scanned": self.scanned,
+            "partial": self.partial,
+            "restrictions": restrictions,
+            "conflicts": len(conflicts),
+        }
         if not self.live(sources):
             raise Problem("原件已经变化，请重新选择资料并核对。")
         count = f"已核对 {self.scanned} 份" + (

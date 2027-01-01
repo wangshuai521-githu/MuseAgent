@@ -19,7 +19,7 @@ from html.parser import HTMLParser
 from urllib.parse import quote, urlsplit
 
 from checks import quote as quote_price
-from storage import Problem, file_name, text
+from storage import Problem, file_name, source_stamp, text
 from version import VERSION
 
 
@@ -411,9 +411,15 @@ class Toolkit:
         self.store = store
         self.cfg = cfg
         self.run_id = run_id
+        self.inputs = {}
         self.scope = set(scope) if scope is not None else None
         self.specs = specs_for(cfg)
         self.available = {s["function"]["name"]: s["function"]["parameters"] for s in self.specs}
+
+    def observe(self, doc):
+        if doc["kind"] in ("file", "sample") and doc["id"] not in self.inputs:
+            self.inputs[doc["id"]] = source_stamp(doc)
+        return doc
 
     def find(self, name):
         name = text(name, 160)
@@ -425,7 +431,7 @@ class Toolkit:
                 doc = None
         if not doc or (self.scope is not None and doc["id"] not in self.scope):
             raise Problem("没有这个文件。可先 list_files，使用其中的完整文件名。")
-        return doc
+        return self.observe(doc)
 
     def documents(self):
         rows = self.store.documents()
@@ -456,7 +462,7 @@ class Toolkit:
                 all_docs = self.documents()
                 docs = []
                 for d in all_docs[:32]:
-                    excerpt = " ".join(self.store.doc(d["id"])["body"][:125].split())[:92]
+                    excerpt = " ".join(self.observe(self.store.doc(d["id"]))["body"][:125].split())[:92]
                     docs.append(
                         {
                             "name": d["name"],
@@ -484,6 +490,7 @@ class Toolkit:
                         pos = line.casefold().find(query.casefold())
                         if pos < 0 and not (i == 1 and query.casefold() in doc["name"].casefold()):
                             continue
+                        self.observe(doc)
                         hits.append(
                             {
                                 "name": doc["name"],

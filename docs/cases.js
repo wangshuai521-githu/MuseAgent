@@ -1,6 +1,22 @@
 const MUSE_EXAMPLES = {
   "cases": [
     {
+      "label": "报价过期",
+      "question": "云川仪器是否书面承诺单价为820元？",
+      "records": [
+        {
+          "source": "云川仪器书面承诺单价为820元。",
+          "found": true,
+          "reason": "原文中找到了同时包含所查条件和承诺措辞的记录。请核对下方原句的主体、条件和签署情况。"
+        },
+        {
+          "source": "云川仪器书面承诺单价为820元。\n备注：本报价已经过期。",
+          "found": false,
+          "reason": "未找到完全符合所问条件的承诺。存在变更、期限或生效条件，需核对有效版本，请核对原件。"
+        }
+      ]
+    },
+    {
       "label": "产品型号",
       "question": "凌波机械是否书面承诺 A17 型设备保修2年？",
       "records": [
@@ -67,25 +83,20 @@ const MUSE_EXAMPLES = {
   ],
   "steps": [
     {
-      "title": "查找表格",
-      "tool": "search_files",
-      "detail": "查询 批次.csv\n批次.csv · 批次,件数"
-    },
-    {
       "title": "读取原件",
       "tool": "read_file",
       "detail": "批次.csv\n1 | 批次,件数\n2 | 一,17\n3 | 二,28\n4 | 三,36"
     },
     {
-      "title": "执行计算",
+      "title": "程序补算",
       "tool": "calculate",
-      "detail": "(17+28+36)*23 = 1863"
+      "detail": "81*23 = 1863"
     },
     {
-      "title": "返回结果",
-      "tool": "Qwen3.5 2B",
-      "detail": "计算结果：\n\n- 总件数：17 + 28 + 36 = 81 件\n- 包装材料总用量：81 × 23 = 1863 克"
+      "title": "核对后交付",
+      "tool": "MuseAgent",
+      "detail": "总件数为81件，材料总用量为1863克。"
     }
   ],
-  "requests": 4
+  "requests": 3
 }

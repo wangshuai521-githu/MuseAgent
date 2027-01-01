@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "policy_hash": "841216bc49d525cb",
+  "version": "1.3.0",
+  "policy_hash": "cd7b2d2e40686b12",
   "rows": [
     {
       "case": 1,
@@ -47,7 +47,7 @@
           "output": "{\"expression\":\"73*27\",\"result\":\"1971\"}"
         }
       ],
-      "seconds": 0.038,
+      "seconds": 0.048,
       "checks": {
         "expected_quantity": 73,
         "expected_amount": 1971,
@@ -105,7 +105,7 @@
           "output": "{\"expression\":\"73*27\",\"result\":\"1971\"}"
         }
       ],
-      "seconds": 0.017,
+      "seconds": 0.016,
       "checks": {
         "expected_quantity": 73,
         "expected_amount": 1971,
@@ -163,7 +163,7 @@
           "output": "{\"expression\":\"91*19\",\"result\":\"1729\"}"
         }
       ],
-      "seconds": 0.016,
+      "seconds": 0.017,
       "checks": {
         "expected_quantity": 91,
         "expected_amount": 1729,
@@ -221,7 +221,7 @@
           "output": "{\"expression\":\"91*19\",\"result\":\"1729\"}"
         }
       ],
-      "seconds": 0.018,
+      "seconds": 0.019,
       "checks": {
         "expected_quantity": 91,
         "expected_amount": 1729,
@@ -279,7 +279,7 @@
           "output": "{\"expression\":\"104*31\",\"result\":\"3224\"}"
         }
       ],
-      "seconds": 0.016,
+      "seconds": 0.023,
       "checks": {
         "expected_quantity": 104,
         "expected_amount": 3224,
@@ -337,7 +337,7 @@
           "output": "{\"expression\":\"104*31\",\"result\":\"3224\"}"
         }
       ],
-      "seconds": 0.018,
+      "seconds": 0.031,
       "checks": {
         "expected_quantity": 104,
         "expected_amount": 3224,
@@ -395,7 +395,7 @@
           "output": "{\"expression\":\"126*16\",\"result\":\"2016\"}"
         }
       ],
-      "seconds": 0.017,
+      "seconds": 0.028,
       "checks": {
         "expected_quantity": 126,
         "expected_amount": 2016,
@@ -453,7 +453,7 @@
           "output": "{\"expression\":\"126*16\",\"result\":\"2016\"}"
         }
       ],
-      "seconds": 0.018,
+      "seconds": 0.028,
       "checks": {
         "expected_quantity": 126,
         "expected_amount": 2016,
@@ -511,7 +511,7 @@
           "output": "{\"expression\":\"132*38\",\"result\":\"5016\"}"
         }
       ],
-      "seconds": 0.04,
+      "seconds": 0.029,
       "checks": {
         "expected_quantity": 132,
         "expected_amount": 5016,
@@ -569,7 +569,7 @@
           "output": "{\"expression\":\"132*38\",\"result\":\"5016\"}"
         }
       ],
-      "seconds": 0.017,
+      "seconds": 0.025,
       "checks": {
         "expected_quantity": 132,
         "expected_amount": 5016,
@@ -685,7 +685,7 @@
           "output": "{\"expression\":\"153*42\",\"result\":\"6426\"}"
         }
       ],
-      "seconds": 0.017,
+      "seconds": 0.016,
       "checks": {
         "expected_quantity": 153,
         "expected_amount": 6426,
@@ -743,7 +743,7 @@
           "output": "{\"expression\":\"177*29\",\"result\":\"5133\"}"
         }
       ],
-      "seconds": 0.016,
+      "seconds": 0.014,
       "checks": {
         "expected_quantity": 177,
         "expected_amount": 5133,
@@ -801,7 +801,7 @@
           "output": "{\"expression\":\"177*29\",\"result\":\"5133\"}"
         }
       ],
-      "seconds": 0.017,
+      "seconds": 0.015,
       "checks": {
         "expected_quantity": 177,
         "expected_amount": 5133,
@@ -859,7 +859,7 @@
           "output": "{\"expression\":\"142*37\",\"result\":\"5254\"}"
         }
       ],
-      "seconds": 0.016,
+      "seconds": 0.019,
       "checks": {
         "expected_quantity": 142,
         "expected_amount": 5254,
@@ -917,7 +917,7 @@
           "output": "{\"expression\":\"142*37\",\"result\":\"5254\"}"
         }
       ],
-      "seconds": 0.016,
+      "seconds": 0.017,
       "checks": {
         "expected_quantity": 142,
         "expected_amount": 5254,

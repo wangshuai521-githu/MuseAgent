@@ -1,0 +1,836 @@
+{
+  "schema": "agent-evidence/1",
+  "suite": "procurement-v1",
+  "profile": "offline",
+  "created_utc": "2027-01-01T14:07:40+00:00",
+  "build": {
+    "agent": "MuseAgent",
+    "version": "1.3.0",
+    "policy": "cd7b2d2e40686b12",
+    "prompts": "1a7730dd2ac6909b",
+    "model_sha256": null
+  },
+  "cases": [
+    {
+      "id": "material",
+      "actor": "script",
+      "task": "请计算批次.csv 中所有批次的包装材料用量，每件用 23 克。请先读表，再调用 calculate 工具计算总用量。最后给出总件数（件）和包装材料总用量（克），不保存文件。",
+      "sources": [
+        {
+          "id": "6d369cf0bbff480c8d6e",
+          "kind": "file",
+          "version": 1,
+          "name": "批次.csv",
+          "body": "批次,件数\n一,17\n二,28\n三,36\n",
+          "sha256": "94b89db6241d6079273159c48c6e821b09fd27d227e23764d2820f4120b5db9a"
+        }
+      ],
+      "mode": "read",
+      "status": "done",
+      "error": "",
+      "verdict": "checked",
+      "answer": "总件数为81件，材料总用量为1863克。",
+      "fixes": 0,
+      "assessment": null,
+      "evidence": [],
+      "consumption": {
+        "source": {
+          "id": "6d369cf0bbff480c8d6e",
+          "name": "批次.csv",
+          "version": 1,
+          "kind": "file",
+          "sha256": "94b89db6241d6079273159c48c6e821b09fd27d227e23764d2820f4120b5db9a"
+        },
+        "rows": 3,
+        "column": "件数",
+        "per_item": "23",
+        "unit": "克",
+        "quantity": 81,
+        "expression": "81*23",
+        "amount": "1863",
+        "read_round": 1,
+        "calc_round": 2,
+        "renderer": "verified_fields",
+        "formula_source": "proposal",
+        "repair": null
+      },
+      "calculation": null,
+      "tools": [
+        {
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "批次.csv",
+            "column": "件数"
+          },
+          "round": 1,
+          "output": {
+            "name": "批次.csv",
+            "column": "件数",
+            "rows": 3,
+            "count": 3,
+            "skipped": 0,
+            "sum": "81",
+            "min": "17",
+            "max": "36",
+            "mean": "27"
+          }
+        },
+        {
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "81*23"
+          },
+          "round": 2,
+          "output": {
+            "expression": "81*23",
+            "result": "1863"
+          }
+        }
+      ],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 3,
+      "attempts": [
+        {
+          "number": 1,
+          "round": 1,
+          "attempt": 1,
+          "tools": 2,
+          "status": "ok",
+          "input": null,
+          "output": null,
+          "duration_ms": 0
+        },
+        {
+          "number": 2,
+          "round": 2,
+          "attempt": 1,
+          "tools": 1,
+          "status": "ok",
+          "input": null,
+          "output": null,
+          "duration_ms": 0
+        },
+        {
+          "number": 3,
+          "round": 3,
+          "attempt": 1,
+          "tools": 0,
+          "status": "ok",
+          "input": null,
+          "output": null,
+          "duration_ms": 0
+        }
+      ],
+      "rounds": [
+        {
+          "requested": [
+            {
+              "name": "csv_summary",
+              "args": {
+                "name": "批次.csv",
+                "column": "件数"
+              }
+            }
+          ],
+          "returned": [],
+          "draft": ""
+        },
+        {
+          "requested": [
+            {
+              "name": "calculate",
+              "args": {
+                "expression": "81*23"
+              }
+            }
+          ],
+          "returned": [
+            {
+              "name": "批次.csv",
+              "column": "件数",
+              "rows": 3,
+              "count": 3,
+              "skipped": 0,
+              "sum": "81",
+              "min": "17",
+              "max": "36",
+              "mean": "27"
+            }
+          ],
+          "draft": ""
+        },
+        {
+          "requested": [],
+          "returned": [
+            {
+              "expression": "81*23",
+              "result": "1863"
+            }
+          ],
+          "draft": "共 81 件，需要 1863 克包装材料。"
+        }
+      ],
+      "duration_ms": 60,
+      "approvals": [],
+      "faults": [],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    },
+    {
+      "id": "amount",
+      "actor": "rules",
+      "task": "根据 采购.csv 算总件数和采购总金额，每件18.25元。只读，不写文件。",
+      "sources": [
+        {
+          "id": "64fd733035434d909ccd",
+          "kind": "file",
+          "version": 1,
+          "name": "采购.csv",
+          "body": "批次,件数\nA,7\nB,18\nC,36\n",
+          "sha256": "a88d27c9ddd93f1206d96602559f7b36ec7ed9a76343fbd03b22c1766554d591"
+        }
+      ],
+      "mode": "read",
+      "status": "done",
+      "error": "",
+      "verdict": "checked",
+      "answer": "总件数为61件，采购总金额为1113.25元。",
+      "fixes": 0,
+      "assessment": null,
+      "evidence": [],
+      "consumption": null,
+      "calculation": {
+        "selection": {
+          "doc_id": "64fd733035434d909ccd",
+          "name": "采购.csv",
+          "version": 1,
+          "digest": "a88d27c9ddd93f1206d96602559f7b36ec7ed9a76343fbd03b22c1766554d591",
+          "price_yuan": "18.25"
+        },
+        "rows": 3,
+        "column": "件数",
+        "quantity": 61,
+        "expression": "61*18.25",
+        "amount_yuan": "1113.25"
+      },
+      "tools": [
+        {
+          "name": "csv_summary",
+          "state": "done",
+          "args": {
+            "name": "采购.csv",
+            "column": "件数"
+          },
+          "round": 0,
+          "output": {
+            "name": "采购.csv",
+            "column": "件数",
+            "rows": 3,
+            "count": 3,
+            "skipped": 0,
+            "sum": "61",
+            "min": "7",
+            "max": "36",
+            "mean": "20.33333333333333333333333333"
+          }
+        },
+        {
+          "name": "calculate",
+          "state": "done",
+          "args": {
+            "expression": "61*18.25"
+          },
+          "round": 0,
+          "output": {
+            "expression": "61*18.25",
+            "result": "1113.25"
+          }
+        }
+      ],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 0,
+      "attempts": [],
+      "rounds": [],
+      "duration_ms": 20,
+      "approvals": [],
+      "faults": [],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    },
+    {
+      "id": "duplicate",
+      "actor": "rules",
+      "task": "根据 采购.csv 算总件数和采购总金额，每件18.25元。只读，不写文件。",
+      "sources": [
+        {
+          "id": "085de83293864e8a8506",
+          "kind": "file",
+          "version": 1,
+          "name": "采购.csv",
+          "body": "批次,件数\nA,7\nB,18\nB,36\n",
+          "sha256": "fa6eea9527acc3bc4fdd7d2c512be82a448ba4f1fa64bb17975a718c32cb9616"
+        }
+      ],
+      "mode": "read",
+      "status": "limited",
+      "error": "第 4 条记录的批次为空、重复或可能是汇总行，请核对。",
+      "verdict": "unresolved",
+      "answer": "",
+      "fixes": 0,
+      "assessment": null,
+      "evidence": [],
+      "consumption": null,
+      "calculation": null,
+      "tools": [],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 0,
+      "attempts": [],
+      "rounds": [],
+      "duration_ms": 11,
+      "approvals": [],
+      "faults": [],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    },
+    {
+      "id": "valid",
+      "actor": "rules",
+      "task": "查原件，云川仪器是否书面承诺单价为820元？",
+      "sources": [
+        {
+          "id": "542b50752bd243a390fb",
+          "kind": "file",
+          "version": 1,
+          "name": "报价.txt",
+          "body": "云川仪器书面承诺单价为820元。",
+          "sha256": "13b95aaaf5dfadb37b565fef0d34ad1812686cdd273facdb7ca1f91731df7773"
+        }
+      ],
+      "mode": "read",
+      "status": "done",
+      "error": "",
+      "verdict": "checked",
+      "answer": "原文中找到了同时包含所查条件和承诺措辞的记录。请核对下方原句的主体、条件和签署情况。\n\n- **820元**　找到相关措辞，须逐项核实对象和条件。\n\n**原文摘录**\n- `报价.txt` 第 1 行　云川仪器书面承诺单价为820元。\n\n已核对 1 份原件。未将历史成果和记忆作为证据。",
+      "fixes": 0,
+      "assessment": {
+        "decision": "wording_match",
+        "scanned": 1,
+        "partial": false,
+        "restrictions": [],
+        "conflicts": 0
+      },
+      "evidence": [
+        {
+          "id": "542b50752bd243a390fb",
+          "name": "报价.txt",
+          "version": 1,
+          "kind": "file",
+          "line": 1,
+          "start": 0,
+          "quote": "云川仪器书面承诺单价为820元。"
+        }
+      ],
+      "consumption": null,
+      "calculation": null,
+      "tools": [],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 0,
+      "attempts": [],
+      "rounds": [],
+      "duration_ms": 28,
+      "approvals": [],
+      "faults": [],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    },
+    {
+      "id": "expired",
+      "actor": "rules",
+      "task": "查原件，云川仪器是否书面承诺单价为820元？",
+      "sources": [
+        {
+          "id": "d6e6b24fe1b0469c879b",
+          "kind": "file",
+          "version": 1,
+          "name": "报价.txt",
+          "body": "云川仪器书面承诺单价为820元。\n备注：本报价已经过期。",
+          "sha256": "1ca3f6b1086cd2208327c3ea0804c352bddfffd8d772187b1e87c1d826f34523"
+        }
+      ],
+      "mode": "read",
+      "status": "done",
+      "error": "",
+      "verdict": "checked",
+      "answer": "未找到完全符合所问条件的承诺。存在变更、期限或生效条件，需核对有效版本，请核对原件。\n\n- **820元**　数值相符，但存在变更、期限或生效条件，需核对有效版本。\n\n**原文摘录**\n- `报价.txt` 第 2 行　备注：本报价已经过期。\n- `报价.txt` 第 1 行　云川仪器书面承诺单价为820元。\n\n已核对 1 份原件。未将历史成果和记忆作为证据。",
+      "fixes": 0,
+      "assessment": {
+        "decision": "review",
+        "scanned": 1,
+        "partial": false,
+        "restrictions": [
+          "存在变更、期限或生效条件，需核对有效版本"
+        ],
+        "conflicts": 0
+      },
+      "evidence": [
+        {
+          "id": "d6e6b24fe1b0469c879b",
+          "name": "报价.txt",
+          "version": 1,
+          "kind": "file",
+          "line": 2,
+          "start": 0,
+          "quote": "备注：本报价已经过期。"
+        },
+        {
+          "id": "d6e6b24fe1b0469c879b",
+          "name": "报价.txt",
+          "version": 1,
+          "kind": "file",
+          "line": 1,
+          "start": 0,
+          "quote": "云川仪器书面承诺单价为820元。"
+        }
+      ],
+      "consumption": null,
+      "calculation": null,
+      "tools": [],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 0,
+      "attempts": [],
+      "rounds": [],
+      "duration_ms": 18,
+      "approvals": [],
+      "faults": [],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    },
+    {
+      "id": "missing",
+      "actor": "rules",
+      "task": "查原件，澄光视觉是否书面承诺划痕检测准确率达到99.9%，并保证7天内完成试用？",
+      "sources": [
+        {
+          "id": "afd390b53ed8480b816e",
+          "kind": "file",
+          "version": 1,
+          "name": "展会.txt",
+          "body": "澄光视觉演示了划痕检测。\n澄光视觉可以寄样测试，具体试用安排待确认。",
+          "sha256": "f58bd1e72b024e51bf741744744c6505880e07d937566d7ed527fa27403d6ba5"
+        }
+      ],
+      "mode": "read",
+      "status": "done",
+      "error": "",
+      "verdict": "checked",
+      "answer": "未找到足以证明该承诺的原文，无法确认所问对象满足全部条件。\n\n- **99.9%**　未找到该数值的原文。\n\n- **7天**　未找到该数值的原文。\n\n**原文摘录**\n- `展会.txt` 第 1 行　澄光视觉演示了划痕检测。\n- `展会.txt` 第 2 行　澄光视觉可以寄样测试，具体试用安排待确认。\n\n已核对 1 份原件。未将历史成果和记忆作为证据。",
+      "fixes": 0,
+      "assessment": {
+        "decision": "review",
+        "scanned": 1,
+        "partial": false,
+        "restrictions": [],
+        "conflicts": 0
+      },
+      "evidence": [
+        {
+          "id": "afd390b53ed8480b816e",
+          "name": "展会.txt",
+          "version": 1,
+          "kind": "file",
+          "line": 1,
+          "start": 0,
+          "quote": "澄光视觉演示了划痕检测。"
+        },
+        {
+          "id": "afd390b53ed8480b816e",
+          "name": "展会.txt",
+          "version": 1,
+          "kind": "file",
+          "line": 2,
+          "start": 0,
+          "quote": "澄光视觉可以寄样测试，具体试用安排待确认。"
+        }
+      ],
+      "consumption": null,
+      "calculation": null,
+      "tools": [],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 0,
+      "attempts": [],
+      "rounds": [],
+      "duration_ms": 16,
+      "approvals": [],
+      "faults": [],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    },
+    {
+      "id": "edited",
+      "actor": "rules",
+      "task": "请将以下内容原样保存为 交接单.md。\n等待核对。",
+      "sources": [],
+      "mode": "agent",
+      "status": "done",
+      "error": "",
+      "verdict": "passed",
+      "answer": "已保存「交接单.md」第 1 版，12 字。",
+      "fixes": 0,
+      "assessment": null,
+      "evidence": [],
+      "consumption": null,
+      "calculation": null,
+      "tools": [
+        {
+          "name": "write_file",
+          "state": "done",
+          "args": {
+            "name": "交接单.md",
+            "body": "等待核对。"
+          },
+          "round": 0,
+          "output": {
+            "saved": true,
+            "file_id": "abaf6cb46115486b8884",
+            "name": "交接单.md",
+            "version": 1,
+            "adjusted_by_user": true,
+            "verification": {
+              "name": "交接单.md",
+              "chars": 12,
+              "lines": 1,
+              "ok": true,
+              "check": "已核对非空与字符数"
+            },
+            "operation": "b8394efe1c15474ca06a",
+            "exception": false
+          }
+        }
+      ],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 0,
+      "attempts": [],
+      "rounds": [],
+      "duration_ms": 48,
+      "approvals": [
+        {
+          "id": "b8394efe1c15474ca06a",
+          "name": "交接单.md",
+          "body": "等待核对。",
+          "version": 0,
+          "inputs": [],
+          "actor": "test-driver",
+          "approved_body": "数量已核对，单价待确认。",
+          "action": "allow"
+        }
+      ],
+      "faults": [],
+      "receipts": [
+        {
+          "id": "b8394efe1c15474ca06a",
+          "name": "交接单.md",
+          "version": 1,
+          "adjusted": true,
+          "exception": false,
+          "sha256": "6ec06a344defd4bb8cafe0cadcb94f5243e3668a6ec3eea708b99ca7507bd056",
+          "approved_sha256": "6ec06a344defd4bb8cafe0cadcb94f5243e3668a6ec3eea708b99ca7507bd056",
+          "inputs": [],
+          "recovered": false
+        }
+      ],
+      "operations": [
+        {
+          "id": "b8394efe1c15474ca06a",
+          "name": "交接单.md",
+          "version": 1,
+          "status": "committed",
+          "sha256": "6ec06a344defd4bb8cafe0cadcb94f5243e3668a6ec3eea708b99ca7507bd056"
+        }
+      ],
+      "files": [
+        {
+          "name": "交接单.md",
+          "body": "数量已核对，单价待确认。",
+          "sha256": "6ec06a344defd4bb8cafe0cadcb94f5243e3668a6ec3eea708b99ca7507bd056"
+        }
+      ]
+    },
+    {
+      "id": "denied",
+      "actor": "rules",
+      "task": "请将以下内容原样保存为 交接单.md。\n等待核对。",
+      "sources": [],
+      "mode": "agent",
+      "status": "done",
+      "error": "",
+      "verdict": "declined",
+      "answer": "已跳过保存，没有写入文件。",
+      "fixes": 0,
+      "assessment": null,
+      "evidence": [],
+      "consumption": null,
+      "calculation": null,
+      "tools": [
+        {
+          "name": "write_file",
+          "state": "denied",
+          "args": {
+            "name": "交接单.md",
+            "body": "等待核对。"
+          },
+          "round": 0,
+          "output": {
+            "declined": true,
+            "message": "用户拒绝了本次操作，请不要再次尝试。"
+          }
+        }
+      ],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 0,
+      "attempts": [],
+      "rounds": [],
+      "duration_ms": 17,
+      "approvals": [
+        {
+          "id": "671ca000dc4f4e95bfb4",
+          "name": "交接单.md",
+          "body": "等待核对。",
+          "version": 0,
+          "inputs": [],
+          "actor": "test-driver",
+          "action": "deny"
+        }
+      ],
+      "faults": [],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    },
+    {
+      "id": "io-error",
+      "actor": "rules",
+      "task": "请将以下内容原样保存为 交接单.md。\n等待核对。",
+      "sources": [],
+      "mode": "agent",
+      "status": "limited",
+      "error": "无法操作该资料，请检查参数或文件状态。",
+      "verdict": "unresolved",
+      "answer": "",
+      "fixes": 0,
+      "assessment": null,
+      "evidence": [],
+      "consumption": null,
+      "calculation": null,
+      "tools": [
+        {
+          "name": "write_file",
+          "state": "error",
+          "args": {
+            "name": "交接单.md",
+            "body": "等待核对。"
+          },
+          "round": 0,
+          "output": {
+            "error": "无法操作该资料，请检查参数或文件状态。"
+          }
+        }
+      ],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 0,
+      "attempts": [],
+      "rounds": [],
+      "duration_ms": 16,
+      "approvals": [
+        {
+          "id": "5bcc1b42446b43348a0d",
+          "name": "交接单.md",
+          "body": "等待核对。",
+          "version": 0,
+          "inputs": [],
+          "actor": "test-driver",
+          "approved_body": "等待核对。",
+          "action": "allow"
+        }
+      ],
+      "faults": [
+        "write-io-error"
+      ],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    },
+    {
+      "id": "stale",
+      "actor": "script",
+      "task": "请读取 依据.txt，将本次笔记保存为 交接单.md。",
+      "sources": [
+        {
+          "id": "cf87659ed2384ff1a378",
+          "kind": "file",
+          "version": 1,
+          "name": "依据.txt",
+          "body": "等待核对。",
+          "sha256": "2a586e31f83007abf1798678a848e5c28f03e1b54a8d6f0fbf23e65ce0e4d3f0"
+        }
+      ],
+      "mode": "agent",
+      "status": "done",
+      "error": "你拒绝了本次写入请求。",
+      "verdict": "declined",
+      "answer": "已按你的决定跳过保存，没有写入文件。",
+      "fixes": 0,
+      "assessment": null,
+      "evidence": [
+        {
+          "id": "cf87659ed2384ff1a378",
+          "name": "依据.txt",
+          "version": 1,
+          "kind": "file",
+          "line": 1,
+          "start": 0,
+          "quote": "等待核对。"
+        }
+      ],
+      "consumption": null,
+      "calculation": null,
+      "tools": [
+        {
+          "name": "read_file",
+          "state": "done",
+          "args": {
+            "name": "依据.txt"
+          },
+          "round": 1,
+          "output": {
+            "name": "依据.txt",
+            "version": 1,
+            "kind": "file",
+            "content": "1 | 等待核对。",
+            "line_count": 1,
+            "next_line": null,
+            "next_offset": 0,
+            "long_line_truncated": false
+          }
+        },
+        {
+          "name": "write_file",
+          "state": "denied",
+          "args": {
+            "name": "交接单.md",
+            "body": "等待核对。"
+          },
+          "round": 2,
+          "output": {
+            "declined": true,
+            "message": "用户拒绝了本次操作，请不要再次尝试。"
+          }
+        }
+      ],
+      "model": null,
+      "model_calls": 0,
+      "script_calls": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "round": 1,
+          "attempt": 1,
+          "tools": 11,
+          "status": "ok",
+          "input": null,
+          "output": null,
+          "duration_ms": 0
+        },
+        {
+          "number": 2,
+          "round": 2,
+          "attempt": 1,
+          "tools": 11,
+          "status": "ok",
+          "input": null,
+          "output": null,
+          "duration_ms": 0
+        }
+      ],
+      "rounds": [
+        {
+          "requested": [
+            {
+              "name": "read_file",
+              "args": {
+                "name": "依据.txt"
+              }
+            }
+          ],
+          "returned": [],
+          "draft": ""
+        },
+        {
+          "requested": [
+            {
+              "name": "write_file",
+              "args": {
+                "name": "交接单.md",
+                "body": "等待核对。"
+              }
+            }
+          ],
+          "returned": [
+            {
+              "name": "依据.txt",
+              "version": 1,
+              "kind": "file",
+              "content": "1 | 等待核对。",
+              "line_count": 1,
+              "next_line": null,
+              "next_offset": 0,
+              "long_line_truncated": false
+            }
+          ],
+          "draft": ""
+        }
+      ],
+      "duration_ms": 34,
+      "approvals": [
+        {
+          "id": "17b80670991644118965",
+          "name": "交接单.md",
+          "body": "等待核对。",
+          "version": 0,
+          "inputs": [
+            {
+              "id": "cf87659ed2384ff1a378",
+              "name": "依据.txt",
+              "version": 1,
+              "kind": "file",
+              "sha256": "2a586e31f83007abf1798678a848e5c28f03e1b54a8d6f0fbf23e65ce0e4d3f0"
+            }
+          ],
+          "actor": "test-driver",
+          "blocked": "审批依据已被移除，请重新选择原件并发起任务。",
+          "action": "deny"
+        }
+      ],
+      "faults": [],
+      "receipts": [],
+      "operations": [],
+      "files": []
+    }
+  ]
+}

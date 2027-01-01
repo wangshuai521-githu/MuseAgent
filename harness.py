@@ -10,6 +10,7 @@ import time
 import traceback
 from collections import Counter
 
+import consumption
 import purchasing
 from actions import Toolkit
 from budgets import Budget, BudgetExceeded, Dispatcher
@@ -21,7 +22,7 @@ from exhibitors import assemble, rank_prompt, shortlist
 from file_checks import monthly_table
 from models import Local, Settings, Stopped, Temporary, Transport, model_name
 from prompts import PLANNER, REVIEWER, ROLES, build_messages, clip, compact_turn
-from storage import TEXT_FORMATS, Problem, compact, file_name, now, text, uid
+from storage import TEXT_FORMATS, Problem, compact, content_hash, file_name, now, text, uid
 from version import POLICY_HASH, PROMPT_HASH, VERSION
 
 ACTIVE = {"starting", "queued", "running", "waiting", "stopping"}
@@ -368,6 +369,11 @@ class Job:
         self.char_limit = self.delivery.contract.limit
         self.rounds = cfg["max_steps"]
         self.kit = Toolkit(self.store, cfg, "pending", self.delivery.scope)
+        if old:
+            for stamp in old.get("input_stamps", []):
+                self.kit.inputs[stamp["id"]] = stamp
+        for doc in attached:
+            self.kit.observe(doc)
         previous = "\n".join(checkpoint(old)) if old else ""
         if old and old.get("answer"):
             previous += "\n上次未完成的输出：" + clip(old["answer"], 1200)
@@ -384,6 +390,8 @@ class Job:
             "root": old.get("root", old["id"]) if old else rid,
             "build": {"version": VERSION, "policy": POLICY_HASH, "prompts": PROMPT_HASH},
             "model_requests": 0,
+            "requests": [],
+            "input_stamps": list(self.kit.inputs.values()),
             "web_allowed": cfg["web"],
             "phase": "prepare",
             "source_ids": [d["id"] for d in self.delivery.evidence.docs]
@@ -443,6 +451,12 @@ class Job:
             and not (self.targets or self.text_request or self.header or self.delivery.evidence.audit
                      or self.delivery.contract.message or self.delivery.output_format or self.char_limit)
             and purchasing.requested(task, attached)
+        )
+        self.usage_task = bool(
+            cfg["mode"] in ("read", "agent") and not self.purchase
+            and not (self.targets or self.text_request or self.header or self.delivery.evidence.audit
+                     or self.delivery.contract.message or self.delivery.output_format or self.char_limit)
+            and consumption.requested(task, attached)
         )
         self.offline_capable = self.purchase or (
             self.delivery.evidence.audit and cfg["mode"] != "plan"
@@ -530,6 +544,7 @@ class Job:
                     decision["body"] = text(data.get("body", ""), 3000)
                 else:
                     decision["body"] = text(data.get("body", p["body"]), 100000, strip=False)
+                    self.store.check_inputs(p.get("inputs", []))
                     result = self.delivery.evaluate(decision["body"], p["name"])
                     exception = result["can_except"] and data.get("exception") is True
                     if not result["ok"] and not exception:
@@ -543,6 +558,8 @@ class Job:
                         "root": self.data["root"],
                         "approved": now(),
                         "adjusted": decision["body"] != p["body"],
+                        "approved_sha256": content_hash(decision["body"]),
+                        "inputs": p.get("inputs", []),
                         "exception": exception,
                         "issues": result["issues"],
                     }
@@ -559,6 +576,10 @@ class Job:
             self.check()
             self.decision = None
             p = {"id": uid(), "title": action.title, **action.approval}
+            if p["type"] == "file":
+                p["inputs"] = self.input_stamps()
+                self.data["input_stamps"] = p["inputs"]
+                self.store.check_inputs(p["inputs"])
             step["state"] = "waiting"
             self.budget.pause()
             self.publish(
@@ -578,6 +599,10 @@ class Job:
             step["state"] = "running"
             self.publish(state="running", phase="execute", status=action.title, pending=None)
             return decision
+
+    def input_stamps(self):
+        stamps = self.kit.inputs | self.delivery.evidence.stamps
+        return [stamps[key] for key in sorted(stamps)]
 
     def event(self, title, detail="", state="done"):
         with self.cv:
@@ -774,7 +799,7 @@ class Job:
             step.update(
                 state=state, output=clip(compact(result), 6800), duration=now() - step["time"]
             )
-            self.publish()
+            self.publish(input_stamps=self.input_stamps())
         self.messages.append(
             {"role": "tool", "tool_call_id": call["id"], "content": compact(result)}
         )
@@ -789,18 +814,34 @@ class Job:
                     self.manager.dispatcher.acquire(self),
                     self.budget.request(self.client, context, tools) as cfg,
                 ):
-                    self.publish(False, model_requests=self.data["model_requests"] + 1)
-                    result, usage = self.client.complete(
-                        cfg,
-                        self.key,
-                        context,
-                        tools,
-                        self.chunk if show else lambda s: None,
-                        self.phase if show else lambda s: None,
-                        lambda: self.cancel.is_set() or self.budget.timeout(),
-                    )
-                    self.budget.record(context, tools, result, usage)
-                    self.publish(False, budget=self.budget.summary())
+                    number = self.data["model_requests"] + 1
+                    self.publish(False, model_requests=number)
+                    start = time.monotonic()
+                    # Metrics include retries, never prompts, credentials, arguments or output text.
+                    event = dict(number=number, round=self.data["round"], attempt=attempt + 1,
+                                 tools=len(tools), status="failed", input=None, output=None)
+                    try:
+                        result, usage = self.client.complete(
+                            cfg, self.key, context, tools,
+                            self.chunk if show else lambda s: None,
+                            self.phase if show else lambda s: None,
+                            lambda: self.cancel.is_set() or self.budget.timeout(),
+                        )
+                        self.budget.record(context, tools, result, usage)
+                        event.update(status="ok", input=usage.get("prompt_tokens"),
+                                     output=usage.get("completion_tokens"))
+                    except Temporary:
+                        event["status"] = "temporary"
+                        raise
+                    except Stopped:
+                        event["status"] = "cancelled"
+                        raise
+                    finally:
+                        if self.budget.timeout():
+                            event["status"] = "timeout"
+                        event["duration_ms"] = round((time.monotonic() - start) * 1000)
+                        self.publish(False, requests=self.data["requests"] + [event],
+                                     budget=self.budget.summary())
                     return result, usage
             except Temporary as exc:
                 self.check()
@@ -1420,6 +1461,15 @@ class Job:
         if self.purchase:
             self.check_purchase()
             return
+        if self.usage_task:
+            self.publish(execution="consumption")
+            try:
+                consumption.verify_usage(self)
+            except Problem as exc:
+                delivery.proposal_checks = [check("consumption", "用量复算", False, str(exc))]
+                self.publish(answer="")
+                self.finish("limited", "用量待核对", str(exc))
+            return
         if delivery.scoped:
             self.publish(phase="evidence", status="限定原件范围")
             ev.scan(self.check)
@@ -1867,25 +1917,31 @@ class Job:
                 + "如果文件已经存在，请先读后用 edit_file 修改。"
             )
         saved = any(s.startswith("file:") for s in self.completed)
-        if any(s.startswith("memory:") for s in self.completed) and not re.search(
-            r"文件|文档|\.md|\.txt", answer
-        ):
-            return ""
-        if (
-            not saved
-            and re.search(
-                r"(?:已|成功)(?:为你|为您|经|成功|将|把|将其|在本地|为你成功|帮你|帮您){0,3}(?:保存|写入|创建了?文件|生成了?文件)|saved (?:the |to )",
-                answer,
-                re.I,
-            )
-            and not re.search(r"(?:没有|尚未|并未|未能|无法|未保存|不能|不会|未获)", answer)
-        ):
-            return "当前执行记录没有成功写入文件。若用户明确要求保存并且开放写入，请调用工具。否则如实说明尚未保存。"
-        if (
-            re.search(r"(已发送|发送成功|已给.+发出)", answer)
-            and "消息已发送" not in self.data["task"]
-        ):
-            return "当前没有外部消息发送工具。请仅提供草稿并说明未发送。"
+        # A disclaimer in one clause cannot validate a completion claim in another.
+        has_memory = any(s.startswith("memory:") for s in self.completed)
+        for clause in re.split(r"[。！？!?；;，,\n]|但是|不过|然而|但|却", answer.replace("**", "")):
+            if not clause:
+                continue
+            notice = r"(?:未|没有|尚未|并未|未能|无法|不能|不会|不代表|未获|不能说|请勿|不能确认)"
+            for hit in re.finditer(
+                r"(?:已|成功)(?:为你|为您|经|成功|将|把|将其|在本地|帮你|帮您){0,3}"
+                r"(?:保存|写入|创建了?文件|生成了?文件)|(?:保存|写入)成功|saved (?:the |to )",
+                clause, re.I,
+            ):
+                if saved or re.search(notice + r".{0,8}$|(?:not|never)\s*$", clause[:hit.start()], re.I):
+                    continue
+                if has_memory and re.search(r"记忆|偏好", clause) and not re.search(r"文件|文档|\.\w+", clause):
+                    continue
+                return "当前执行记录没有成功写入文件。若用户明确要求保存并且开放写入，请调用工具。否则如实说明尚未保存。"
+            for hit in re.finditer(
+                r"已(?:经|为你|为您|帮你|帮您|成功){0,3}(?:发送|发出|给.{1,24}发出|下单|提交订单|付款|支付|退款|完成退款)"
+                r"|(?:发送|下单|支付|付款|退款)成功", clause,
+            ):
+                if re.search(notice + r".{0,8}$", clause[:hit.start()]):
+                    continue
+                if re.search(r"(?:据|依据|根据|引用|原文|记录显示|用户表示|你提到|例如|示例|假设|如果)", clause[:hit.start()]):
+                    continue
+                return "未执行外部发送、下单或支付操作。请仅说明本机实际完成的工作，外部状态需另查回执。"
         return ""
 
     def run(self):

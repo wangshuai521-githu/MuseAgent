@@ -54,6 +54,12 @@ def content_hash(body):
     return hashlib.sha256(body.encode("utf8")).hexdigest()
 
 
+def source_stamp(doc):
+    """Bind the normalized text actually read, never the original upload bytes."""
+    return {**{k: doc[k] for k in ("id", "name", "version", "kind")},
+            "sha256": content_hash(doc["body"])}
+
+
 def text(value, limit=1000, required=True, strip=True):
     if not isinstance(value, str):
         raise Problem("需要文本内容。")
@@ -377,12 +383,26 @@ class Store:
         )
         return self.doc(key)
 
+    def check_inputs(self, stamps):
+        """Check approval dependencies under the same lock used by import and removal."""
+        with self.lock:
+            for stamp in stamps:
+                try:
+                    doc = self.doc(stamp["id"])
+                except Problem:
+                    raise Problem("审批依据已被移除，请重新选择原件并发起任务。") from None
+                if doc["kind"] not in ("file", "sample") or source_stamp(doc) != stamp:
+                    raise Problem("审批依据已变化，请重新选择原件并发起任务。")
+
     def write(self, name, body, kind="artifact", expected=0, source="", operation=None):
         name = file_name(name, importing=kind != "artifact")
         body = text(body, MAX_TEXT, strip=False)
         with self.lock:
             old = self.find(name)
             if operation:
+                self.check_inputs(operation.get("inputs", []))
+                if "approved_sha256" in operation and operation["approved_sha256"] != content_hash(body):
+                    raise Problem("写入正文与审批稿不一致，已停止保存。")
                 for rec in self.receipts(operation["root"]):
                     if rec["name"].casefold() == name.casefold() and rec["status"] != "aborted":
                         raise Problem("本任务已处理过此文件，请核对原版本，未重复写入。")
@@ -412,6 +432,9 @@ class Store:
                 )
                 self.put("operation", op, op["root"])
             with self.transaction():
+                # Check again under SQLite's write lock before changing the filesystem.
+                if operation:
+                    self.check_inputs(operation.get("inputs", []))
                 doc = self._record_doc(key, name, body, kind, old, source)
                 if kind != "artifact":
                     return doc

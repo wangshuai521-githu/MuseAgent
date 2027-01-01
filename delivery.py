@@ -615,7 +615,8 @@ class Delivery:
                     + "」的版本记录。"
                 )
             body = self.store.read_back(doc)
-            if content_hash(body) != op["sha256"]:
+            if (content_hash(body) != op["sha256"]
+                    or op.get("approved_sha256", op["sha256"]) != op["sha256"]):
                 raise Problem("磁盘内容与当时批准的版本不一致。")
             key = "file:" + doc["name"].casefold()
             job.completed.add(key)
@@ -637,6 +638,8 @@ class Delivery:
                     "exception": exempt,
                     "recovered": op.get("recovered", False),
                     "sha256": op["sha256"],
+                    "approved_sha256": op.get("approved_sha256"),
+                    "inputs": op.get("inputs", []),
                     "size": len(body.strip()),
                     "validation": checked,
                     "doc": doc["id"],
@@ -663,6 +666,8 @@ class Delivery:
             job.data["references"] = [d for d in job.data["references"] if d["id"] not in old_cited]
             job.data["evidence"] = rows
             job.data["findings"] = e.findings
+            job.data["assessment"] = e.assessment
+            job.data["input_stamps"] = job.input_stamps()
             job.data["checked_sources"] = [
                 {k: d[k] for k in ("id", "version", "name", "kind")}
                 for d in e.docs

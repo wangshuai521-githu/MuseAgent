@@ -209,3 +209,25 @@ dialog::backdrop{background:#121539a3;backdrop-filter:blur(4px)}
   .review-actions{gap:6px}.review-actions .compact{font-size:13px;padding:0 11px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+.proof-entry{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--indigo);font-weight:650}
+.proof-entry:hover{ text-decoration:underline;text-underline-offset:4px }
+.proof-entry svg,.verify-cases svg{width:18px;height:18px;flex-shrink:0}
+.verify-band{background:#f4f5ff;border-bottom:1px solid var(--line)}
+.verify-row{display:grid;grid-template-columns:1.3fr 1fr;gap:7%;align-items:center}
+.verify-row p{color:var(--muted);line-height:1.9;margin:15px 0 25px}
+.verify-cases{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:3px 25px}
+.verify-cases a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 18px;padding:19px 0}
+.verify-cases a+a{border-top:1px solid var(--line)}
+.verify-cases a:hover{color:var(--indigo)}
+.verify-cases span{color:var(--muted);font-size:14px;grid-row:2}
+.verify-cases svg{color:var(--indigo);grid-column:2;grid-row:1/3}
+.verify-row .actions{flex-wrap:wrap}
+.run-summary{border:1px solid var(--line);border-radius:14px;padding:18px 24px;margin-top:24px}
+.run-summary summary{cursor:pointer;font-size:16px;font-weight:650;color:var(--indigo)}
+.run-summary p{margin:12px 0;color:var(--muted);font-size:15px;line-height:1.9}
+.run-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:22px 0 16px}
+.run-metrics span{display:grid;color:var(--muted);font-size:14px}
+.run-metrics b{font-size:clamp(20px,2.1vw,30px);color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:750px){.run-metrics{grid-template-columns:repeat(2,1fr)}.run-summary{padding:14px 16px}.run-metrics span{font-size:13px}}
+@media(max-width:850px){.verify-row{grid-template-columns:1fr;gap:26px}.verify-cases{padding:0 18px}}
+@media(max-width:510px){.proof-entry{font-size:13px}.verify-row .actions{align-items:flex-start;flex-direction:column;gap:15px}.verify-row .text-link{padding-left:0}}

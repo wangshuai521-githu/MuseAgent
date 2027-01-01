@@ -83,9 +83,21 @@ def main():
         raise RuntimeError("Run without -O so assertions are active")
     for name in ("local", "replay"):
         check_workflows(name)
-    trace = read("loop.json")
-    assert trace["policy_hash"] == POLICY_HASH and verify(trace)
-    assert len(trace["rounds"]) == trace["model_requests"]
+    for name in ("loop.json", "loop-open.json"):
+        trace = read(name)
+        assert trace["policy_hash"] == POLICY_HASH and verify(trace)
+        assert len(trace["rounds"]) == trace["model_requests"]
+    inputs = json.loads((HERE / "evidence_inputs.json").read_text(encoding="utf8"))
+    for profile in ("qwen", "offline"):
+        pack = read("evidence-" + profile + ".json")
+        assert pack["profile"] == profile and pack["schema"] == "agent-evidence/1"
+        assert pack["build"]["policy"] == POLICY_HASH and pack["build"]["prompts"] == PROMPT_HASH
+        assert pack["build"]["version"] == VERSION and len(pack["cases"]) == 10
+        for item, row in zip(inputs, pack["cases"], strict=True):
+            assert item["id"] == row["id"] and item["task"] == row["task"]
+            assert (row["sources"] or [{"body": ""}])[0]["body"] == item["source"]
+            assert len(row["attempts"]) == row["model_calls"] + row["script_calls"]
+        assert sum(r["model_calls"] > 0 for r in pack["cases"]) == (4 if profile=="qwen" else 0)
     check_purchases()
     check_six()
     saved = read("terms.json")

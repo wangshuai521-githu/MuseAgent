@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 
 def fingerprint(files):
@@ -22,6 +22,7 @@ POLICY_HASH = fingerprint(
         "actions.py",
         "budgets.py",
         "checks.py",
+        "consumption.py",
         "delivery.py",
         "evaluator.py",
         "evidence.py",
@@ -37,4 +38,4 @@ POLICY_HASH = fingerprint(
         "version.py",
     )
 )
-PROMPT_HASH = fingerprint(("delivery.py", "harness.py", "prompts.py"))
+PROMPT_HASH = fingerprint(("consumption.py", "delivery.py", "harness.py", "prompts.py"))
