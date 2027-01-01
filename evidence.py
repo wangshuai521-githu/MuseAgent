@@ -68,7 +68,7 @@ TOPICS = (
     "供货",
 )
 COMPANY = re.compile(
-    r"[\u4e00-\u9fffA-Za-z0-9]{1,30}?(?:有限公司|股份公司|公司|集团|视觉|科技|精工|机械|光学|测控|电子|制造|智造|自动化|工业|工程|零售|材料|仪器|物流|智能)"
+    r"[\u4e00-\u9fffA-Za-z0-9]{1,30}?(?:有限公司|股份公司|公司|集团|视觉|科技|精工|机械|光学|测控|电子|制造|智造|自动化|工业|工程|零售|材料|仪器|仪表|物流|智能|电机|电气|电器|重工|传感|五金|机电|实业|商贸|商行|商社|设备厂|加工厂)"
 )
 NEGATIVE = re.compile(
     r"未找到|未发现|没有|无法|不能|无从|不支持|未获|尚无|并无|尚未|未见|未提供|未记录|未提|无证据|不确定|待确认|需核实|未明确|找不到|不应|不足以|并未|未承诺|无书面|未说明|未证实|未经|缺少|缺乏|未查|并不|不构成|不代表|不承诺|无相关"
@@ -338,6 +338,22 @@ def _parties(s):
         ):
             names.add(candidate)
     names.update(re.findall(r"[甲乙丙丁]方", s))
+    # A specific question can name a supplier whose trade name has no known company suffix.
+    # Do not silently drop such a subject and match a price offered by someone else.
+    if not names:
+        explicit = re.findall(r"([\u4e00-\u9fffA-Za-z0-9·-]{2,30})\s*(?:是否|有无|有没有|能否)"
+                              r"(?:已|已经|曾|正式|作出|给出|提供|明确|以)?(?:书面)?(?:承诺|保证|确认|担保)", s)
+        if not explicit:
+            explicit = re.findall(r"(?:^|[，,：:；;。\s「“])([\u4e00-\u9fffA-Za-z0-9·-]{2,30}?)"
+                                  r"(?:已|已经|曾|正式|明确)?\s*书面(?:承诺|保证|确认|担保)", s)
+        for word in explicit:
+            word = re.split(r"原件|原文|请问|问问|查一下|核实|核对|查证|查询|供应商|展商|厂商|合同中|资料里|关于", word)[-1]
+            if (len(word) >= 2 and not re.search(r"(?:资料|记录|材料|附件|合同|文件|笔记|原件|报价单|清单|双方|报告|文档|条款)(?:里|中|上)?$", word)
+                    and word not in {"对方", "厂家", "该公司", "公司", "合同", "记录", "材料", "附件",
+                                                "资料", "笔记", "文件", "我们", "客户", "其中", "这里", "这家",
+                                                "已经", "正式", "明确", "无法", "没有", "尚未", "未作", "暂未", "任何", "有关"}
+                    and not re.search(r"根据|依据|请|仅|哪个|有无|哪家|以上|以下|下面|下列|这份|这些|查找|检索|记录中|对方$|厂方$|公司方$|未曾|未作|没有|尚未|无法|找到|缺少|未见|是否|不存在", word)):
+                names.add(word)
     return names
 
 
@@ -472,15 +488,21 @@ class Evidence:
         doc = self._by_name.get(row["name"].casefold())
         if doc:
             lines = self._lines(doc)
-            for index in (row["line"] - 2, row["line"]):
-                if 0 <= index < len(lines) and scope_note(lines[index], topics):
+            subject = _parties(clause) or _parties(claim)
+            for direction in (-1, 1):
+                for distance in (1, 2, 3):
+                    index = row["line"] - 1 + direction * distance
+                    if not 0 <= index < len(lines):
+                        break
                     raw = lines[index]
                     parties = _parties(raw)
-                    subject = _parties(clause) or _parties(claim)
                     if parties and subject and not subject.intersection(parties):
-                        continue
-                    mark = VALIDITY.search(raw)
-                    notes.append(_chunk(doc, index + 1, raw, mark.start() if mark else 0))
+                        break
+                    if scope_note(raw, topics):
+                        mark = VALIDITY.search(raw)
+                        notes.append(_chunk(doc, index + 1, raw, mark.start() if mark else 0))
+                    if raw.lstrip().startswith("#") or (distance > 1 and CLAIM.search(raw)):
+                        break
         related = [p for p in _parts(row["quote"]) if p != clause and scope_note(p, topics)]
         reasons = warnings(claim, clause, related + [r["quote"] for r in notes])
         requested = set(amounts(claim))
@@ -851,7 +873,8 @@ class Evidence:
         refs = [int(v) for v in re.findall(r"(?<!\d)([1-9]|1[0-2])(?!\d)", ranking)[:5]]
         ranked = [self.candidates[i - 1] for i in refs if i <= len(self.candidates)]
         topics = [w for w in TOPICS if w in self.task]
-        parties = _parties(self.task)
+        named_parties = _parties(self.task)
+        parties = named_parties.copy()
         parties.update(
             n
             for n in self._subjects
@@ -871,6 +894,8 @@ class Evidence:
             if not parties:
                 return True
             found = _parties(row["quote"])
+            if found and named_parties and not named_parties.issubset(found):
+                return False
             return all((p in row["quote"] or (p in row["name"] and not found)) for p in parties)
 
         def relevant(row):

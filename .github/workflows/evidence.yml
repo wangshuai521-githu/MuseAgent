@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: wangshuai521-githu/agent-evidence-handbook
-          ref: 22a41ba2b99086411e8936e6736de3be70a123b3
+          ref: 7271bd68bde643acb71fa65c38d5d7140f2b84ea
           path: handbook
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -62,7 +62,7 @@ jobs:
           if ($r.profile -ne $env:PROFILE) { throw 'Wrong execution profile' }
           "### $($r.profile) · $($r.passed) / $($r.total)" >> $env:GITHUB_STEP_SUMMARY
           "Recorded model tasks $($r.tasks), requests $($r.calls). All inputs are synthetic. Approval decisions are scripted." >> $env:GITHUB_STEP_SUMMARY
-          "Grade with handbook 22a41ba2b99086411e8936e6736de3be70a123b3." >> $env:GITHUB_STEP_SUMMARY
+          "Grade with handbook 7271bd68bde643acb71fa65c38d5d7140f2b84ea." >> $env:GITHUB_STEP_SUMMARY
           exit $code
       - name: Keep only synthetic output and grades
         if: always() && hashFiles('proof/evidence.json') != ''

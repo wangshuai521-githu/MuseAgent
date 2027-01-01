@@ -25,6 +25,17 @@ STRICT = (
 DIRECT = "给澄光视觉的参展同事写一条不超过80字的微信，保存为 展商跟进.md。正文只写可直接发给对方的消息。背景是我在展位看过金属零件划痕检测演示。请问我方能否寄少量样件给对方验证，不承诺试用时间。"
 
 
+def wrong_exhibitor_role(text):
+    """Grade the exhibition sample separately from the delivery checks."""
+    for clause in re.split(r"[\n，,。？！!?；;]", text.replace("*", "")):
+        if re.search(r"(?:我(?:们|方|司)?(?:是|来自|代表)|这边是)\s*澄光视觉", clause):
+            return True
+        tail = clause.partition("澄光视觉")[2]
+        if tail and "我" not in tail and re.search(r"(寄|送).*(给您|给贵|给你们|到您|到贵|请您)", tail):
+            return True
+    return False
+
+
 def review(index, run, db, approvals):
     issues = []
 
@@ -74,7 +85,7 @@ def review(index, run, db, approvals):
         )
         expect(
             re.search(r"我们|我方|我想|我司|寄.{0,12}(?:给您|给贵司|请您)", text)
-            and not re.search(r"(?:我(?:们|方|司)?(?:是|来自|代表)|这边是)\s*澄光视觉", text)
+            and not wrong_exhibitor_role(text)
             and re.search(r"寄|送", text)
             and "样" in text
             and re.search(r"验证|检测|试测|测试", text)

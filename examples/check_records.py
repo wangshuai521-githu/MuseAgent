@@ -72,7 +72,8 @@ def check_six():
             if i in (2, 6) and row["ok"]:
                 assert row["approvals"] == 1
                 assert any(x["body"] == row["answer"] for x in row["tools"])
-                assert not any(x in row["answer"] for x in ("我是澄光视觉", "当面", "面谈", "见面"))
+                assert not show.wrong_exhibitor_role(row["answer"])
+                assert not any(x in row["answer"] for x in ("当面", "面谈", "见面"))
             else:
                 assert row["approvals"] == 0
     print("Exhibition prompts and approvals checked:", sum(len(a) for a in cases))

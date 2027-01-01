@@ -63,4 +63,4 @@ flowchart TD
 
 [docs/index.html](index.html) 是可直接打开的静态网页。浏览器端用整数分试算，核查对照与步骤记录由 [site_records.py](../examples/site_records.py) 从公开的虚构数据生成。网页不启动 Python、不调用模型、不接收本机文件。完整应用由 [start.py](../start.py) 另行启动。
 
-[专用记录程序](../examples/evidence_run.py)只运行固定虚构任务，独立收集请求、工具、审批、事务与磁盘状态。另一仓库的[独立评分器](https://github.com/wangshuai521-githu/agent-evidence-handbook/blob/22a41ba2b99086411e8936e6736de3be70a123b3/docs/assets/verifier.js)使用验收侧保存的题目与预期，不导入应用逻辑。网页不需要连接本机服务。公开的手动工作流也只接受两个预设模式，见[复测说明](reproduce.md)。
+[专用记录程序](../examples/evidence_run.py)只运行固定虚构任务，独立收集请求、工具、审批、事务与磁盘状态。另一仓库的[独立评分器](https://github.com/wangshuai521-githu/agent-evidence-handbook/blob/7271bd68bde643acb71fa65c38d5d7140f2b84ea/docs/assets/verifier.js)使用验收侧保存的题目与预期，不导入应用逻辑。网页不需要连接本机服务。公开的手动工作流也只接受两个预设模式，见[复测说明](reproduce.md)。

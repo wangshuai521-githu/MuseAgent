@@ -1,5 +1,12 @@
 # 更新记录
 
+## 1.3.1
+
+- 新增寄样角色检查。复读中间稿时发现“澄光视觉这边有少量样品想寄给您”把收件方写成寄件人。程序和展商题评分分别补上检查，保留原失误与正确写法的回归测试。
+- 补充报价主体和相似商号核查，识别结算币别、签字后生效、草案、最低订货量和价格撤回说明。保留对无关备注的正向测试。
+- 追加 20 条报价和 50 张表格作为回归。公开 1.3.0 的五次误判和 1.3.1 的逐条修复记录，均可由[独立手册](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html#comparison)检查。
+- 更新模型与离线实录，保留独立验收端对原版十项记录的兼容。
+
 ## 1.3.0
 
 - 新增[独立验收](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html)与[十项复测](docs/reproduce.md)。无模型和本机千问分别记录，可用自己的 GitHub Actions 手动复测。

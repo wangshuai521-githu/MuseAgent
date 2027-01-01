@@ -2,7 +2,7 @@
 
 **能回查原件、复算采购明细、在写入前让你改稿的本地助手。**
 
-[在线试算](https://wangshuai521-githu.github.io/MuseAgent/) · [独立验收](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html) · [下载 1.3.0 源码包](https://github.com/wangshuai521-githu/MuseAgent/releases/download/v1.3.0/MuseAgent-1.3.0.zip) · [版本说明与校验值](https://github.com/wangshuai521-githu/MuseAgent/releases/tag/v1.3.0) · [操作手册](使用说明.md) · [运行原理](docs/architecture.md) · [复现记录](docs/evaluation.md) · [MIT](LICENSE)
+[在线试算](https://wangshuai521-githu.github.io/MuseAgent/) · [独立验收](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html) · [下载 1.3.1 源码包](https://github.com/wangshuai521-githu/MuseAgent/releases/download/v1.3.1/MuseAgent-1.3.1.zip) · [版本说明与校验值](https://github.com/wangshuai521-githu/MuseAgent/releases/tag/v1.3.1) · [操作手册](使用说明.md) · [运行原理](docs/architecture.md) · [复现记录](docs/evaluation.md) · [MIT](LICENSE)
 
 [![MuseAgent 批次核算，示例 73 件共 1,971 元](docs/images/cover.png)](https://wangshuai521-githu.github.io/MuseAgent/)
 
@@ -17,6 +17,8 @@ A local-first Python agent for checking supplier claims, verifying purchase tota
 - **不用在自己的电脑装模型**。Fork 本公开仓库，检查工作流与账户额度后，在自己的 Actions 页面手动运行 **Evidence run**，明确选择 `qwen` 才安装模型。只执行固定虚构样例，不接收外部任务。也可把[复测指令](https://wangshuai521-githu.github.io/agent-evidence-handbook/reproduce.txt)交给有执行权限的 Agent。
 
 ## 从一张采购表开始
+
+[先看五条误判](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html#comparison)。上一版把“晴岑仪表”与“望岑仪表”的同价报价混淆。修订后，20 条追加报价的预期处置由 15 条改善到 20 条。该批样本已参与修复，只作回归对照。另有 40 张正常表和 10 张异常表，两版均正确处理。
 
 供应商发来三批货，数量依次是 13、26、34 件，每件 27 元。你可以直接在[网页](https://wangshuai521-githu.github.io/MuseAgent/)修改数字、查看每批小计，确认后下载 TXT 明细。页面在浏览器内计算，切换原件时展示随版本保存的核查记录。
 
@@ -64,11 +66,12 @@ python -B -X utf8 start.py
 python -B -X utf8 -m unittest discover -s tests
 python -B -X utf8 examples/quickstart.py
 python -B -X utf8 examples/check_records.py
+python -B -X utf8 examples/scope_regression.py --check
 ```
 
 第一条命令运行应用测试。第二条用脚本代替模型，真实执行工具。第三条核验合成数据和网站示例。[本机推理记录](docs/results/loop.json)中，千问读取整表后跳过了计算器，程序按原件补算。详见[复现步骤](docs/evaluation.md)和[历史失误](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html#failures)。
 
-50 个已知场景各运行三次，首次符合预期 141/150，最终符合预期 150/150，含 6 次自动修订和 3 次脚本模拟改稿。111 次任务实际请求模型。固定题集包含拒绝和恢复，不代表陌生任务的成功率。应用面向个人本机使用，尚未做多租户隔离、外部交易对账或真实流量下的服务承诺。
+50 个已知场景各运行三次，首次符合预期 140/150，最终符合预期 150/150，含 7 次自动修订和 3 次脚本模拟改稿。111 次任务实际请求模型。固定题集包含拒绝和恢复，不代表陌生任务的成功率。应用面向个人本机使用，尚未做多租户隔离、外部交易对账或真实流量下的服务承诺。
 
 [版本说明](CHANGELOG.md) · [组件与许可](组件与许可.md) · [提交问题](https://github.com/wangshuai521-githu/MuseAgent/issues)
 

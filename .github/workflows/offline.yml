@@ -38,17 +38,21 @@ jobs:
           python -B -X utf8 examples/quickstart.py
       - name: Check synthetic results and website examples
         run: python -B -X utf8 examples/check_records.py
+      - name: Recompute 20 offer decisions and 50 CSV or TSV tasks
+        run: python -B -X utf8 examples/scope_regression.py --check
       - name: Generate a fresh run without a model
         run: python -B -X utf8 examples/evidence_run.py --out proof/evidence.json
       - name: Retrieve the reviewed independent grader
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: wangshuai521-githu/agent-evidence-handbook
-          ref: 22a41ba2b99086411e8936e6736de3be70a123b3
+          ref: 7271bd68bde643acb71fa65c38d5d7140f2b84ea
           path: handbook
           persist-credentials: false
       - name: Grade the new run and the two public trace bundles
         run: |
+          python -B -X utf8 handbook/tools/scope.py --from-results docs/results
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($file in @('proof/evidence.json','docs/results/evidence-qwen.json','docs/results/evidence-offline.json')) {
             node handbook/tools/verify.cjs $file
             if ($LASTEXITCODE) { exit $LASTEXITCODE }

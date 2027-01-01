@@ -13,7 +13,7 @@
 
 ## 方法一　在自己的电脑复测
 
-从[固定发行版](https://github.com/wangshuai521-githu/MuseAgent/releases/tag/v1.3.0)下载，核对压缩包摘要，解压到新的可写目录。以下命令在含 `start.py` 的根目录执行。
+从[固定发行版](https://github.com/wangshuai521-githu/MuseAgent/releases/tag/v1.3.1)下载，核对压缩包摘要，解压到新的可写目录。以下命令在含 `start.py` 的根目录执行。
 
 ```powershell
 python -B -X utf8 examples/evidence_run.py --out offline.json
@@ -28,16 +28,18 @@ python -B -X utf8 install_local.py
 python -B -X utf8 examples/evidence_run.py --qwen --out qwen.json
 ```
 
-选择新文件名。用[独立验收页](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html)的「导入 JSON」检查执行记录。也可下载[手册 v1.1.0](https://github.com/wangshuai521-githu/agent-evidence-handbook/releases/tag/v1.1.0)，在手册根目录用 Node.js 22+ 运行 `node tools/verify.cjs "记录的完整路径" --json`。命令退出码 0 表示通过当前固定检查，1 表示有复核项，2 表示格式、版本或运行条件不符。
+选择新文件名。用[独立验收页](https://wangshuai521-githu.github.io/agent-evidence-handbook/verify.html)的「导入 JSON」检查执行记录。也可下载[手册 v1.1.1](https://github.com/wangshuai521-githu/agent-evidence-handbook/releases/tag/v1.1.1)，在手册根目录用 Node.js 22+ 运行 `node tools/verify.cjs "记录的完整路径" --json`。命令退出码 0 表示通过当前固定检查，1 表示有复核项，2 表示格式、版本或运行条件不符。
 
 ## 方法二　在自己的 GitHub 仓库复测
+
+只想核对一次已完成的云端运行，可以直接下载[千问 JSON](https://github.com/wangshuai521-githu/MuseAgent/releases/download/v1.3.1/evidence-cloud-qwen-1.3.1.json)或[无模型 JSON](https://github.com/wangshuai521-githu/MuseAgent/releases/download/v1.3.1/evidence-cloud-offline-1.3.1.json)。核对[发行页](https://github.com/wangshuai521-githu/MuseAgent/releases/tag/v1.3.1)上的运行链接和文件摘要，再导入验收页。下载不触发新任务。要亲自复测，请按以下步骤操作。
 
 1. [Fork 本项目](https://github.com/wangshuai521-githu/MuseAgent/fork)，在自己的仓库核对[工作流](../.github/workflows/evidence.yml)、权限、公开范围、可用额度及 [GitHub 计费规则](https://docs.github.com/en/billing/concepts/product-billing/github-actions)。标准公共仓库托管运行器适用其公共仓库规则，私有仓库或自选资源另计。
 2. 如有需要，在自己的仓库中启用 Actions。拥有写入权限的用户才能[手动运行工作流](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)。在 Actions 中选择 **Evidence run → Run workflow**，选择兼容版本。默认 `offline`。只有主动选择 `qwen` 才会在临时 Windows 机器上下载、核对并运行模型。
 3. 等待运行结束，检查 Summary 中的实际调用数和判定。在 Artifacts 中下载 `evidence-qwen` 或 `evidence-offline`，解压后导入 **evidence.json**。`grades.json` 是单独的评分结果。保留期设为七天，请及时保存。若下载源、模型或评分失败，请查看对应步骤，不把运行失败记成通过。
 4. 这是固定题目的批处理。工作流不接收自由文本、文件、地址或私有密钥。公开仓库的日志和产物对有相应访问权限的人可见，请勿在样例中加入个人数据。下载与安装使用公开来源，临时机器上的推理无需 API 密钥。
 
-两种方法都使用 `agent-evidence/1` 格式与 `procurement-v1` 固定题集。评分器固定到手册提交 [22a41ba](https://github.com/wangshuai521-githu/agent-evidence-handbook/tree/22a41ba2b99086411e8936e6736de3be70a123b3)。它不依赖 MuseAgent 判分代码。两套代码由同一作者维护，公开记录能用来查明内部矛盾，无法单独证明运行身份或推断真实业务的通过率。见[评分规则](https://github.com/wangshuai521-githu/agent-evidence-handbook/blob/22a41ba2b99086411e8936e6736de3be70a123b3/book/verification/README.md)。
+两种方法都使用 `agent-evidence/1` 格式与 `procurement-v1` 固定题集。评分器固定到手册提交 [7271bd6](https://github.com/wangshuai521-githu/agent-evidence-handbook/tree/7271bd68bde643acb71fa65c38d5d7140f2b84ea)。它不依赖 MuseAgent 判分代码。两套代码由同一作者维护，公开记录能用来查明内部矛盾，无法单独证明运行身份或推断真实业务的通过率。见[评分规则](https://github.com/wangshuai521-githu/agent-evidence-handbook/blob/7271bd68bde643acb71fa65c38d5d7140f2b84ea/book/verification/README.md)。
 
 ## 要给陌生访客提供实时问答时
 

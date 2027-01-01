@@ -24,7 +24,7 @@ def run(args):
                 args.shots.mkdir(parents=True,exist_ok=True)
                 p.screenshot(path=args.shots/(name+".png"), animations="disabled")
 
-        expect(loc(".version")).to_contain_text("1.3.0")
+        expect(loc(".version")).to_contain_text("1.3.1")
         expect(loc("#amount")).to_contain_text("1,971.00")
         snap("muse")
         loc("#price").fill("18.25")
@@ -45,7 +45,7 @@ def run(args):
         expect(loc("#decision")).to_have_text("原文匹配")
         expect(loc("#examples button")).to_have_count(5)
         loc(".run-summary summary").click()
-        expect(loc(".run-metrics")).to_contain_text("141 / 150")
+        expect(loc(".run-metrics")).to_contain_text("140 / 150")
         for i in range(5):
             loc("#examples button").nth(i).click()
             before = loc("#quotation").inner_text()
@@ -65,7 +65,8 @@ def run(args):
         expect(loc("#steps details")).to_have_count(3)
         expect(loc("#steps details").nth(1)).to_contain_text("程序补算")
         expect(loc("#steps details").last).to_contain_text("1863")
-        expect(loc(".proof-entry")).to_have_attribute("href",PROOF)
+        expect(loc(".proof-entry").first).to_have_attribute("href",PROOF)
+        expect(loc("#evidence .proof-entry")).to_have_attribute("href",PROOF+"#comparison")
         for fragment in ["","#expired","#edited","#stale","#reproduce"]:
             expect(loc(f'#verify a[href="{PROOF}{fragment}"]')).to_have_count(1)
         loc("#verify").evaluate("el=>el.scrollIntoView({behavior:'instant'})")

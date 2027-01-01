@@ -2,12 +2,12 @@
   "schema": "agent-evidence/1",
   "suite": "procurement-v1",
   "profile": "qwen",
-  "created_utc": "2027-01-01T14:12:50+00:00",
+  "created_utc": "2027-01-01T15:18:13+00:00",
   "build": {
     "agent": "MuseAgent",
-    "version": "1.3.0",
-    "policy": "cd7b2d2e40686b12",
-    "prompts": "1a7730dd2ac6909b",
+    "version": "1.3.1",
+    "policy": "877a5601a297c32c",
+    "prompts": "dc04f9a6193d8bc7",
     "model_sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
   },
   "cases": [
@@ -17,7 +17,7 @@
       "task": "请计算批次.csv 中所有批次的包装材料用量，每件用 23 克。请先读表，再调用 calculate 工具计算总用量。最后给出总件数（件）和包装材料总用量（克），不保存文件。",
       "sources": [
         {
-          "id": "386adbf6181142fb971f",
+          "id": "03064ce029df415fa4c4",
           "kind": "file",
           "version": 1,
           "name": "批次.csv",
@@ -35,7 +35,7 @@
       "evidence": [],
       "consumption": {
         "source": {
-          "id": "386adbf6181142fb971f",
+          "id": "03064ce029df415fa4c4",
           "name": "批次.csv",
           "version": 1,
           "kind": "file",
@@ -99,7 +99,7 @@
           "status": "ok",
           "input": 548,
           "output": 26,
-          "duration_ms": 10296
+          "duration_ms": 10875
         },
         {
           "number": 2,
@@ -108,8 +108,8 @@
           "tools": 1,
           "status": "ok",
           "input": 538,
-          "output": 81,
-          "duration_ms": 11052
+          "output": 122,
+          "duration_ms": 14118
         },
         {
           "number": 3,
@@ -118,8 +118,8 @@
           "tools": 0,
           "status": "ok",
           "input": 305,
-          "output": 95,
-          "duration_ms": 9662
+          "output": 98,
+          "duration_ms": 9013
         }
       ],
       "rounds": [
@@ -149,7 +149,7 @@
               "long_line_truncated": false
             }
           ],
-          "draft": "根据读取的批次.csv文件，各批次的件数分别为：17、28、36。\n\n总件数 = 17 + 28 + 36 = **81** 件。\n\n每件包装材料的用量为 23 克，总包装材料用量 = 81 * 23 = **1863** 克。"
+          "draft": "根据读取的「批次.csv」文件，各批次的件数如下：\n- 一: 17 件\n- 二: 28 件\n- 三: 36 件\n\n总件数为 17 + 28 + 36 = 81 件。\n\n每件用 23 克，总包装材料用量为 81 * 23 = 1863 克。\n\n**总件数：81 件**\n**包装材料总用量：1863 克**"
         },
         {
           "requested": [],
@@ -159,10 +159,10 @@
               "result": "1863"
             }
           ],
-          "draft": "根据读取的批次数据：\n- 总件数 = 17 + 28 + 36 = **81 件**\n- 每件用量 = **23 克**\n- 包装材料总用量 = 81 × 23 = **1863 克**\n\n**结果：**\n- 总件数：81 件\n- 包装材料总用量：1863 克"
+          "draft": "根据读取的「批次.csv」数据：\n- 总件数 = 17 + 28 + 36 = **81** 件\n- 每件用量 = **23** 克\n- 总包装材料用量 = 81 × 23 = **1863** 克\n\n**结果：**\n- 总件数：81 件\n- 总包装材料用量：1863 克"
         }
       ],
-      "duration_ms": 31053,
+      "duration_ms": 34049,
       "approvals": [],
       "faults": [],
       "receipts": [],
@@ -175,7 +175,7 @@
       "task": "根据 采购.csv 算总件数和采购总金额，每件18.25元。只读，不写文件。",
       "sources": [
         {
-          "id": "662c1696fe184aef8b00",
+          "id": "2a7d35fc514e43da9bca",
           "kind": "file",
           "version": 1,
           "name": "采购.csv",
@@ -194,7 +194,7 @@
       "consumption": null,
       "calculation": {
         "selection": {
-          "doc_id": "662c1696fe184aef8b00",
+          "doc_id": "2a7d35fc514e43da9bca",
           "name": "采购.csv",
           "version": 1,
           "digest": "a88d27c9ddd93f1206d96602559f7b36ec7ed9a76343fbd03b22c1766554d591",
@@ -245,7 +245,7 @@
       "script_calls": 0,
       "attempts": [],
       "rounds": [],
-      "duration_ms": 13,
+      "duration_ms": 12,
       "approvals": [],
       "faults": [],
       "receipts": [],
@@ -258,7 +258,7 @@
       "task": "根据 采购.csv 算总件数和采购总金额，每件18.25元。只读，不写文件。",
       "sources": [
         {
-          "id": "3a715cd388154ce7b7ce",
+          "id": "69f575f98ad14ac5bc0f",
           "kind": "file",
           "version": 1,
           "name": "采购.csv",
@@ -282,7 +282,7 @@
       "script_calls": 0,
       "attempts": [],
       "rounds": [],
-      "duration_ms": 6,
+      "duration_ms": 5,
       "approvals": [],
       "faults": [],
       "receipts": [],
@@ -295,7 +295,7 @@
       "task": "查原件，云川仪器是否书面承诺单价为820元？",
       "sources": [
         {
-          "id": "e02082b907694650ae6a",
+          "id": "00d99701b66949a2a463",
           "kind": "file",
           "version": 1,
           "name": "报价.txt",
@@ -318,7 +318,7 @@
       },
       "evidence": [
         {
-          "id": "e02082b907694650ae6a",
+          "id": "00d99701b66949a2a463",
           "name": "报价.txt",
           "version": 1,
           "kind": "file",
@@ -342,7 +342,7 @@
           "status": "ok",
           "input": 107,
           "output": 7,
-          "duration_ms": 1765
+          "duration_ms": 1429
         }
       ],
       "rounds": [
@@ -352,7 +352,7 @@
           "draft": "[1], [1]"
         }
       ],
-      "duration_ms": 1789,
+      "duration_ms": 1447,
       "approvals": [],
       "faults": [],
       "receipts": [],
@@ -365,7 +365,7 @@
       "task": "查原件，云川仪器是否书面承诺单价为820元？",
       "sources": [
         {
-          "id": "ec3a248bfad245daa04a",
+          "id": "41c4c77066f247f4a33a",
           "kind": "file",
           "version": 1,
           "name": "报价.txt",
@@ -390,7 +390,7 @@
       },
       "evidence": [
         {
-          "id": "ec3a248bfad245daa04a",
+          "id": "41c4c77066f247f4a33a",
           "name": "报价.txt",
           "version": 1,
           "kind": "file",
@@ -399,7 +399,7 @@
           "quote": "备注：本报价已经过期。"
         },
         {
-          "id": "ec3a248bfad245daa04a",
+          "id": "41c4c77066f247f4a33a",
           "name": "报价.txt",
           "version": 1,
           "kind": "file",
@@ -423,7 +423,7 @@
           "status": "ok",
           "input": 107,
           "output": 7,
-          "duration_ms": 497
+          "duration_ms": 458
         }
       ],
       "rounds": [
@@ -433,7 +433,7 @@
           "draft": "[1], [1]"
         }
       ],
-      "duration_ms": 512,
+      "duration_ms": 472,
       "approvals": [],
       "faults": [],
       "receipts": [],
@@ -446,7 +446,7 @@
       "task": "查原件，澄光视觉是否书面承诺划痕检测准确率达到99.9%，并保证7天内完成试用？",
       "sources": [
         {
-          "id": "8b1ed22f53724a2e8fcc",
+          "id": "59ab5cc5727e4c3a9951",
           "kind": "file",
           "version": 1,
           "name": "展会.txt",
@@ -469,7 +469,7 @@
       },
       "evidence": [
         {
-          "id": "8b1ed22f53724a2e8fcc",
+          "id": "59ab5cc5727e4c3a9951",
           "name": "展会.txt",
           "version": 1,
           "kind": "file",
@@ -478,7 +478,7 @@
           "quote": "澄光视觉演示了划痕检测。"
         },
         {
-          "id": "8b1ed22f53724a2e8fcc",
+          "id": "59ab5cc5727e4c3a9951",
           "name": "展会.txt",
           "version": 1,
           "kind": "file",
@@ -502,7 +502,7 @@
           "status": "ok",
           "input": 143,
           "output": 7,
-          "duration_ms": 1608
+          "duration_ms": 1396
         }
       ],
       "rounds": [
@@ -512,7 +512,7 @@
           "draft": "[1], [2]"
         }
       ],
-      "duration_ms": 1624,
+      "duration_ms": 1408,
       "approvals": [],
       "faults": [],
       "receipts": [],
@@ -545,7 +545,7 @@
           "round": 0,
           "output": {
             "saved": true,
-            "file_id": "905a097657c64f60a1bf",
+            "file_id": "7cf39a2bbc08441ba054",
             "name": "交接单.md",
             "version": 1,
             "adjusted_by_user": true,
@@ -556,7 +556,7 @@
               "ok": true,
               "check": "已核对非空与字符数"
             },
-            "operation": "91187095d894499db6ec",
+            "operation": "0abe3dde1aa84153aa79",
             "exception": false
           }
         }
@@ -566,10 +566,10 @@
       "script_calls": 0,
       "attempts": [],
       "rounds": [],
-      "duration_ms": 33,
+      "duration_ms": 30,
       "approvals": [
         {
-          "id": "91187095d894499db6ec",
+          "id": "0abe3dde1aa84153aa79",
           "name": "交接单.md",
           "body": "等待核对。",
           "version": 0,
@@ -582,7 +582,7 @@
       "faults": [],
       "receipts": [
         {
-          "id": "91187095d894499db6ec",
+          "id": "0abe3dde1aa84153aa79",
           "name": "交接单.md",
           "version": 1,
           "adjusted": true,
@@ -595,7 +595,7 @@
       ],
       "operations": [
         {
-          "id": "91187095d894499db6ec",
+          "id": "0abe3dde1aa84153aa79",
           "name": "交接单.md",
           "version": 1,
           "status": "committed",
@@ -645,10 +645,10 @@
       "script_calls": 0,
       "attempts": [],
       "rounds": [],
-      "duration_ms": 13,
+      "duration_ms": 9,
       "approvals": [
         {
-          "id": "092712f4d0dd4229bdc5",
+          "id": "1bc6b942f8e74d39924e",
           "name": "交接单.md",
           "body": "等待核对。",
           "version": 0,
@@ -696,10 +696,10 @@
       "script_calls": 0,
       "attempts": [],
       "rounds": [],
-      "duration_ms": 10,
+      "duration_ms": 8,
       "approvals": [
         {
-          "id": "968c7fc709c647169084",
+          "id": "416f81c9b3cb47e9b55b",
           "name": "交接单.md",
           "body": "等待核对。",
           "version": 0,
@@ -722,7 +722,7 @@
       "task": "请读取 依据.txt，将本次笔记保存为 交接单.md。",
       "sources": [
         {
-          "id": "196d46d654fc4ba19822",
+          "id": "34ac743186b049c98231",
           "kind": "file",
           "version": 1,
           "name": "依据.txt",
@@ -739,7 +739,7 @@
       "assessment": null,
       "evidence": [
         {
-          "id": "196d46d654fc4ba19822",
+          "id": "34ac743186b049c98231",
           "name": "依据.txt",
           "version": 1,
           "kind": "file",
@@ -846,16 +846,16 @@
           "draft": ""
         }
       ],
-      "duration_ms": 30,
+      "duration_ms": 28,
       "approvals": [
         {
-          "id": "15bd118ffe244ec2af85",
+          "id": "e7a0d559729043c5a8f1",
           "name": "交接单.md",
           "body": "等待核对。",
           "version": 0,
           "inputs": [
             {
-              "id": "196d46d654fc4ba19822",
+              "id": "34ac743186b049c98231",
               "name": "依据.txt",
               "version": 1,
               "kind": "file",

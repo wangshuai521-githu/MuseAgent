@@ -441,10 +441,25 @@ class Delivery:
                 r"(?:公司|科技|视觉|精工|仪器|集团|机械|光学|电子|测控|制造|自动化))",
                 self.task,
             )
+            plain = body.replace("*", "")
             for recipient in filter(None, recipients):
+                # The recipient can also be the grammatical sender without an explicit “我是”.
+                if self.contract.direction == "out" and re.search(
+                    re.escape(recipient)
+                    + r"\s*(?:这边|这方|一方|方|这儿|方面|的同事|的团队|的工作人员)?"
+                    r"(?:有|准备|计划|想|拟|打算|将|希望|要|手头|负责)"
+                    r"[^，。！？,!?；;\n我]{0,20}(?:寄|送)[^，。！？,!?；;\n我]{0,12}"
+                    r"(?:给您|给贵|给你们|到您|到贵|请您)",
+                    plain,
+                ):
+                    items.append(check(
+                        "sender", "发件人身份", False,
+                        f"{recipient}是收件方。请明确由我们寄样给对方。", True
+                    ))
+                    break
                 if re.search(
                     r"(?:我(?:们|方|司)?(?:是|来自|代表)|这边是|本人(?:是|来自)|作为)\s*"
-                    + re.escape(recipient), body.replace("*", "")
+                    + re.escape(recipient), plain
                 ):
                     items.append(check(
                         "sender", "发件人身份", False,

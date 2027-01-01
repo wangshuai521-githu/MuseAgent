@@ -4,6 +4,7 @@ import unittest
 from delivery import Delivery
 from evidence import Evidence, amounts
 from models import Settings
+from reproduce import wrong_exhibitor_role
 from test_runtime import RuntimeCase as Base, reply
 
 
@@ -115,6 +116,42 @@ class TermCase(unittest.TestCase):
                 check = d.evaluate(identity + good)
                 self.assertFalse(check["ok"])
                 self.assertTrue(any(item["code"] == "sender" for item in check["items"]))
+
+    def test_indirect_sender_after_recommendation(self):
+        self.store.write("澄光视觉.md", "可以安排样件测试。", kind="file")
+        cfg = Settings(self.store).config({"mode": "agent"})
+        cfg["only_attached"] = False
+        prior = [{"state": "done", "answer": "建议优先联系 **澄光视觉**。"}]
+        d = Delivery(self.store, "给你推荐的那家写一条微信，询问能否寄少量样件做验证。",
+                     cfg, [], prior, [], None)
+        self.assertEqual(d.identified, "澄光视觉")
+        for draft in (
+            "您好！澄光视觉这边有少量样品想寄给您做验证，方便安排吗？",
+            "您好！**澄光视觉**准备寄几件样品给贵司验证，方便吗？",
+            "您好！澄光视觉的团队打算送几件样品给您做测试，方便吗？",
+        ):
+            with self.subTest(draft=draft):
+                self.assertTrue(wrong_exhibitor_role(draft))
+                result = d.evaluate(draft)
+                self.assertFalse(result["ok"])
+                self.assertIn("sender", [item["code"] for item in result["items"]])
+        for draft in (
+            "您好！感谢澄光视觉的演示，我们想寄几件样品给您验证，方便吗？",
+            "您好！澄光视觉这边有空吗？我们想寄几件样品给您做验证，方便吗？",
+        ):
+            self.assertFalse(wrong_exhibitor_role(draft))
+            self.assertTrue(d.evaluate(draft)["ok"], d.evaluate(draft))
+
+    def test_indirect_wrong_sender_is_rewritten(self):
+        self.store.write("川阳科技.md", "可接收少量样件。", kind="file")
+        good = "您好！我们想寄几件样品给您验证，方便吗？"
+        self.setup_script(reply(content="您好！川阳科技这边有少量样品想寄给您做验证，方便安排吗？"),
+                          reply(content=good))
+        self.run_job("给川阳科技写微信，询问我们能否寄少量样品验证。")
+        result = self.wait()
+        self.assertEqual(result["state"], "done")
+        self.assertEqual(result["answer"], good)
+        self.assertEqual(result["acceptance"]["fixes"], 1)
 
     def test_meeting_requires_a_request(self):
         task = "给方经理写条微信，询问能否寄样验证。"
